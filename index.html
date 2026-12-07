@@ -143,6 +143,8 @@
   .exprep{font-size:30px;text-align:center;padding:30px}
   @media (orientation:portrait){ .exintro{flex-direction:column;gap:18px} .exintro > img{max-height:30vh;max-width:60%} .exside{width:min(560px,90vw)} }
   .exnum{font-size:24px;white-space:nowrap}
+  .qshow .sent{font-size:min(5.5vh,40px);line-height:1.5;max-width:min(86vw,720px);text-align:center;word-break:keep-all}
+  .qshow .sent u{font-family:var(--hanja);font-size:1.35em;text-decoration-thickness:3px;text-underline-offset:8px;color:var(--ink)}
   .qshow .word{font-family:var(--hanja);font-size:min(17vh,130px);line-height:1;letter-spacing:6px}
   .qshow svg{width:min(34vh,260px);height:min(34vh,260px)}
   .opt.sel{background:var(--kid);color:#fff}
@@ -228,7 +230,7 @@
   .qshow{background:#fff;border-radius:40px;box-shadow:0 10px 0 var(--line);min-width:280px;min-height:210px;padding:10px 44px;display:flex;align-items:center;justify-content:center}
   .qshow .hj{font-family:var(--hanja);font-size:min(24vh,180px);line-height:1}
   .qshow .txt{font-size:min(11vh,80px)}
-  .qshow .ear{font-size:min(18vh,130px)}
+  .qshow .bigspk{font-size:min(16vh,120px);background:none;border:0;cursor:pointer;line-height:1;animation:bob 1.6s ease-in-out infinite}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(92vw,760px)}
   .opts.three{grid-template-columns:1fr 1fr 1fr}
   .opt{height:min(14vh,120px);border-radius:30px;background:#fff;font-size:40px}
@@ -598,7 +600,7 @@
     <div class="edform">
       <label class="edl">이름 <small>(아이를 부를 때 써요)</small></label>
       <input id="edName" maxlength="8" placeholder="예: 하늘" autocomplete="off">
-      <label class="edl">나이 <small>(5살 이하는 소리·그림 위주로 바뀌어요)</small></label>
+      <label class="edl">나이 <small>(나이와 상관없이 같은 문제로 공부해요)</small></label>
       <div class="chips" id="edAge"></div>
       <label class="edl" id="edCharL">캐릭터 고르기</label>
       <div class="chips" id="edChar"></div>
@@ -650,18 +652,18 @@
 /* ═════════ 8급 한자 50자 (한국어문회 기준) ═════════
    [한자, 훈, 음, 예시 낱말, 예시 한자, 그림] */
 const DATA = [
-  ["一","한","일","일월","一月","1️⃣"],["二","두","이","이월","二月","2️⃣"],["三","석","삼","삼월","三月","3️⃣"],
+  ["一","하나","일","일월","一月","1️⃣"],["二","두","이","이월","二月","2️⃣"],["三","석","삼","삼월","三月","3️⃣"],
   ["四","넉","사","사월","四月","4️⃣"],["五","다섯","오","오월","五月","5️⃣"],["六","여섯","륙","유월","六月","6️⃣"],
   ["七","일곱","칠","칠월","七月","7️⃣"],["八","여덟","팔","팔월","八月","8️⃣"],["九","아홉","구","구월","九月","9️⃣"],
   ["十","열","십","시월","十月","🔟"],
   ["日","날","일","일요일","日曜日","☀️"],["月","달","월","월요일","月曜日","🌙"],["火","불","화","화요일","火曜日","🔥"],
   ["水","물","수","수요일","水曜日","💧"],["木","나무","목","목요일","木曜日","🌳"],["金","쇠","금","금요일","金曜日","🪙"],
-  ["土","흙","토","토요일","土曜日","🪴"],["山","메","산","남산","南山","⛰️"],["年","해","년","일년","一年","📅"],
+  ["土","흙","토","토요일","土曜日","🪴"],["山","뫼","산","남산","南山","⛰️"],["年","해","년","일년","一年","📅"],
   ["萬","일만","만","만 원","萬 원","💰"],
   ["東","동녘","동","동해","東海","🌅"],["西","서녘","서","동서","東西","🌇"],["南","남녘","남","남대문","南大門","⬇️"],
   ["北","북녘","북","남북","南北","⬆️"],["中","가운데","중","중학교","中學校","🎯"],["外","바깥","외","외국","外國","✈️"],
   ["靑","푸를","청","청군","靑軍","🔵"],["白","흰","백","백군","白軍","⚪"],["大","큰","대","대문","大門","🐘"],
-  ["小","작을","소","대소","大小","🐜"],["長","긴","장","교장","校長","📏"],
+  ["小","작을","소","대소","大小","🐜"],["長","길다","장","교장","校長","📏"],
   ["人","사람","인","외국인","外國人","🧍"],["父","아비","부","부모","父母","👨"],["母","어미","모","부모","父母","👩"],
   ["兄","형","형","형제","兄弟","🧒"],["弟","아우","제","형제","兄弟","👶"],["女","계집","녀","여자","女子","👧"],
   ["王","임금","왕","왕자","王子","👑"],["民","백성","민","국민","國民","👨‍👩‍👧"],["軍","군사","군","군인","軍人","🪖"],
@@ -680,16 +682,13 @@ const GROUPS = [
 const ALL = DATA.map((d,i)=>({i, hj:d[0], hun:d[1], eum:d[2], ex:d[3], exh:d[4], emo:d[5]}));
 
 /* ═════════ 아이 프로필 ═════════
-   easy: 한글이 아직 익숙하지 않은 아이 → 소리·그림 위주
    이름·나이·캐릭터 그림은 부모님이 태블릿에서 직접 등록 (이 태블릿 안에만 저장) */
 const GOAL_AHEAD = 3; // 오늘 + 내일 + 모레까지 이어서 할 수 있음
 const COLORS = [["#3b5bdb","#dbe4ff"],["#e64980","#ffdeeb"],["#2b8a3e","#d3f9d8"],["#e8590c","#ffe8cc"],["#7048e8","#e5dbff"],["#0c8599","#c5f6fa"]];
 const AVATARS = ["🐯","🐰","🐻","🦊","🐼","🐧","🦁","🐨","🦄","🐶","🐱","🐸"];
-// 나이에 맞는 설정 (5살 이하는 한글 대신 소리·그림 위주)
+// 나이와 상관없이 모두 같은 난이도·같은 하루 목표
 function ageCfg(age){
-  if(age<=5) return {easy:true,  goal:{card:3, write:1, quiz:1}, quizN:5,  opts:3};
-  if(age===6) return {easy:false, goal:{card:4, write:2, quiz:1}, quizN:8,  opts:4};
-  return            {easy:false, goal:{card:5, write:3, quiz:1}, quizN:10, opts:4};
+  return {easy:false, goal:{card:5, write:3, quiz:1}, quizN:10, opts:4};
 }
 // 받침이 있으면 "○○아", 없으면 "○○야"
 function callName(name){
@@ -755,7 +754,8 @@ function bump(type, val){
   if(type==="quiz") r.quiz++;
   else { if(r[type].includes(val)) return; r[type].push(val); }
   save();
-  if(dayDone(cur,key)) goalCelebrate(off);
+  if(dayDone(cur,key)){ goalCelebrate(off); return true; }
+  return false;
 }
 
 /* ═════════ 소리 ═════════ */
@@ -1116,8 +1116,8 @@ function writeSuccess(c){
   speakClip("great", "잘 썼어!", `${c.hun} ${c.eum}`);
   $("wNext").classList.add("pulse");
   const today=dayRec(P(),dkey(0));
-  bump("write", c.i);
-  if(!today.ws.includes(c.i)){ today.ws.push(c.i); save(); setTimeout(()=>giveSticker("write"),900); }
+  const goalNow=bump("write", c.i);
+  if(!today.ws.includes(c.i)){ today.ws.push(c.i); save(); if(!goalNow) setTimeout(()=>giveSticker("write"),900); }
 }
 /* 따라 쓰기(획순 자료 없을 때) */
 function setupTrace(c){
@@ -1212,8 +1212,9 @@ function renderQ(){
     $("qShow").innerHTML=`<span class="hj">${c.hj}</span>`;
   }else if(type==="hun2hj"){
     $("qAsk").innerHTML= k.easy ? `잘 듣고 찾아 봐! ${spk}` : `어떤 한자일까요? ${spk}`;
-    $("qShow").innerHTML= k.easy ? `<span class="ear">👂</span>` : `<span class="txt">${c.hun} ${c.eum}</span>`;
+    $("qShow").innerHTML= k.easy ? `<button class="bigspk press" id="qBig">🔊</button>` : `<span class="txt">${c.hun} ${c.eum}</span>`;
     $("qSpk").onclick=()=>say(`${c.hun} ${c.eum}`);
+    if($("qBig")) $("qBig").onclick=()=>say(`${c.hun} ${c.eum}`);
     setTimeout(()=>say(k.easy?`${c.hun} ${c.eum}! 어디 있을까?`:`${c.hun} ${c.eum}`),250);
   }else{ // hj2pic
     $("qAsk").innerHTML=`이 한자는 무슨 그림일까? ${spk}`;
@@ -1242,8 +1243,9 @@ function answer(btn,o,c){
     setTimeout(next, 1700);
   }else{
     btn.classList.add("wrong"); tone("no");
-    $("qFeed").textContent="다시 골라 볼까요? 🤔";
-    if(K().easy || clipURL[`${cur}:retry`]) speakClip("retry", "다시 골라 봐!");
+    // 잘못 누른 한자의 훈음을 읽어 줌
+    $("qFeed").textContent=`${o.hj} 은(는) '${o.hun} ${o.eum}' · 다시 골라 볼까요? 🤔`;
+    say(`${o.hun} ${o.eum}`);
     if(!missed.includes(c)) missed.push(c);
     if(!p.wrong.includes(c.i)) p.wrong.push(c.i);
     save();
@@ -1260,8 +1262,8 @@ function finish(){
   show("result");
   if(r>=.7) speakClip("great", `${k.call}, 정말 잘했어!`); else say(`${k.call}, 잘하고 있어!`);
   if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
-  bump("quiz");
-  setTimeout(()=>{ giveSticker("quiz"); if(r>=0.8) giveSticker("quiz"); }, 1200);
+  // 스티커는 한 번에 하나: 목표를 끝냈으면 목표 스티커만 받음
+  if(!bump("quiz")) setTimeout(()=>giveSticker("quiz"), 1200);
 }
 $("againBtn").onclick=()=>{ if(lastStart) startQuiz(...lastStart); };
 $("quizBack").onclick=()=>{ if(confirm("퀴즈를 그만할까요?")) go("home"); };
@@ -1604,12 +1606,34 @@ const WORDS = [
   ["外三寸","외삼촌"],["白人","백인"],["四寸","사촌"],["八寸","팔촌"],["十萬","십만"],["中年","중년"],
   ["土木","토목"],["先山","선산"],["日月","일월 (해와 달)"],
 ].filter(w=>!w[1].includes("("));
-const EXAMS = {
-  full: {title:"실전 시험", icon:"📝", mix:{read:24, hun:24, order:2}},
-  short:{title:"짧은 시험", icon:"✏️", mix:{read:12, hun:12, order:1}},
-  easy: {title:"연습 시험", icon:"🎧", mix:{listen:10, pic:8, order:2}},
+// 실제 시험지처럼 문장 속 밑줄 친 漢字語를 읽는 문제 ({ } 안이 밑줄)
+const SENT = {
+  "一月":"{一月} 일일은 새해 첫날입니다.", "二月":"{二月}은 가장 짧은 달입니다.", "三月":"{三月}에 초등학교에 입학합니다.",
+  "四月":"{四月}에는 벚꽃이 핍니다.", "五月":"{五月} 오일은 어린이날입니다.", "六月":"{六月}에는 비가 자주 옵니다.",
+  "七月":"{七月}에 여름 방학을 합니다.", "八月":"{八月}은 아주 덥습니다.", "九月":"{九月}에 2학기가 시작됩니다.",
+  "十月":"{十月} 구일은 한글날입니다.", "南山":"가족과 함께 {南山}에 올라갔습니다.", "一年":"{一年}은 열두 달입니다.",
+  "東西":"큰길이 {東西}로 길게 뻗어 있습니다.", "南北":"우리나라는 {南北}으로 나뉘어 있습니다.", "中學校":"형은 {中學校}에 다닙니다.",
+  "外國":"삼촌은 {外國}에서 일합니다.", "靑軍":"운동회에서 {靑軍}이 이겼습니다.", "白軍":"나는 {白軍} 선수로 달렸습니다.",
+  "大門":"할머니 댁 {大門}은 파란색입니다.", "校長":"{校長} 선생님께서 칭찬해 주셨습니다.", "外國人":"공원에서 {外國人}을 만났습니다.",
+  "父母":"{父母}님께 감사 편지를 썼습니다.", "兄弟":"우리 {兄弟}는 사이가 좋습니다.", "國民":"모든 {國民}이 태극기를 달았습니다.",
+  "軍人":"{軍人} 아저씨께 편지를 보냈습니다.", "先生":"{先生}님께 인사를 드렸습니다.", "生日":"오늘은 동생의 {生日}입니다.",
+  "三寸":"{三寸}이 선물을 사 오셨습니다.", "敎室":"{敎室}을 깨끗하게 청소했습니다.", "學校":"우리 {學校} 운동장은 넓습니다.",
+  "學生":"나는 씩씩한 {學生}입니다.", "韓國":"{韓國}은 아름다운 나라입니다.", "女王":"동화책에 {女王}이 나옵니다.",
+  "中國":"{中國}은 우리나라 서쪽에 있습니다.", "大韓民國":"우리나라 이름은 {大韓民國}입니다.", "火山":"한라산은 {火山}입니다.",
+  "山水":"{山水}가 아름다운 곳으로 소풍을 갔습니다.", "人生":"할아버지께서 {人生} 이야기를 들려주셨습니다.",
+  "學年":"새 {學年}이 되어 반이 바뀌었습니다.", "校門":"아침에 {校門} 앞에서 친구를 만났습니다.", "國軍":"{國軍}의 날에 행진을 보았습니다.",
+  "長女":"이모는 집안의 {長女}입니다.", "東大門":"{東大門} 시장은 사람이 많습니다.", "南大門":"{南大門}은 서울에 있습니다.",
+  "四寸":"{四寸} 동생과 함께 놀았습니다.", "十萬":"운동장에 {十萬} 명이 모였습니다.", "王室":"박물관에서 {王室}의 옛 물건을 보았습니다.",
+  "外三寸":"{外三寸}은 엄마의 남동생입니다.", "年月日":"공책에 {年月日}을 적었습니다.", "母女":"{母女}가 손을 잡고 걸어갑니다.",
+  "國王":"옛날 {國王}은 궁궐에 살았습니다.", "大王":"세종{大王}께서 한글을 만드셨습니다.",
 };
-const SEC = {read:"읽기", hun:"뜻과 소리", listen:"듣고 찾기", pic:"그림 찾기", order:"필순"};
+const sentHTML = w=>SENT[w].replace(/\{(.+?)\}/, '<u>$1</u>');
+// 실제 8급 시험 순서: 독음 24 → 훈과 음에 맞는 漢字 고르기 → 漢字의 훈음 → 필순 2  (50문항, 35개 합격, 50분)
+const EXAMS = {
+  full: {title:"실전 모의고사", icon:"📝", mix:{read:24, pick:12, hun:12, order:2}},
+  short:{title:"짧은 모의고사", icon:"✏️", mix:{read:12, pick:6, hun:6, order:1}},
+};
+const SEC = {read:"독음", pick:"한자 고르기", hun:"훈음", listen:"듣고 찾기", pic:"그림 찾기", order:"필순"};
 const examN = key=>Object.values(EXAMS[key].mix).reduce((a,b)=>a+b,0);
 const passOf = n=>Math.ceil(n*0.7);
 const fmtTime = s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
@@ -1624,12 +1648,12 @@ function examSummary(id){
 function openExam(){
   const k=K(), p=P();
   $("exImg").src=imgOf(cur,"full");
-  const keys = k.easy ? ["easy"] : ["full","short"];
+  const keys = ["full","short"];
   const best = key=>{ const l=(p.exams||[]).filter(e=>e.key===key); return l.length? Math.max(...l.map(e=>e.score)) : null; };
   $("exSide").innerHTML = `
     <div class="exinfo">${k.easy
       ? `🎧 소리를 듣고 한자를 찾아요<br>🖼 한자를 보고 그림을 찾아요<br>✍️ 빨간 획은 몇 번째로 쓸까요?`
-      : `실제 <b>8급 시험</b>처럼 풀어 봐요<br>📖 읽기 · 🔤 뜻과 소리 · ✍️ 필순<br>문제를 다 풀면 점수가 나와요 (<b>70%</b> 맞으면 합격)`}</div>
+      : `실제 <b>8급 시험지</b>와 같은 순서·같은 문제 형식이에요<br>📖 독음 24 · 🔤 훈음 24 · ✍️ 필순 2<br><b>50문항</b> 중 <b>35개</b> 맞으면 합격 · 시험 시간 <b>50분</b>`}</div>
     ${keys.map((key,j)=>{ const n=examN(key), b=best(key);
       return `<button class="exchoice press ${j===0?"main":""}" data-exam="${key}">
         <span class="ei">${EXAMS[key].icon}</span>
@@ -1646,7 +1670,8 @@ async function startExam(key){
   $("exSide").innerHTML=`<div class="exprep">시험지를 준비하고 있어요… 📄</div>`;
   const qs=[], usedC=new Set();
   const takeC = n=>shuffle(ALL).filter(c=>!usedC.has(c.i)).slice(0,n).map(c=>{ usedC.add(c.i); return c; });
-  shuffle(WORDS).slice(0,mix.read||0).forEach(w=>qs.push({type:"read", w}));
+  shuffle(WORDS.filter(w=>SENT[w[0]])).slice(0,mix.read||0).forEach(w=>qs.push({type:"read", w}));
+  takeC(mix.pick||0).forEach(c=>qs.push({type:"pick", c}));
   takeC(mix.hun||0).forEach(c=>qs.push({type:"hun", c}));
   takeC(mix.listen||0).forEach(c=>qs.push({type:"listen", c}));
   takeC(mix.pic||0).forEach(c=>qs.push({type:"pic", c}));
@@ -1676,6 +1701,7 @@ function examOptions(q){
     return shuffle([q.w[1], ...out]).map(t=>({t, ok:t===q.w[1]}));
   }
   if(q.type==="hun") return shuffle([q.c, ...distractors(q.c,"hj2hun",3)]).map(o=>({t:`${o.hun} ${o.eum}`, ok:o.i===q.c.i}));
+  if(q.type==="pick") return shuffle([q.c, ...distractors(q.c,"hun2hj",3)]).map(o=>({t:o.hj, ok:o.i===q.c.i, cls:"hjopt"}));
   if(q.type==="listen") return shuffle([q.c, ...distractors(q.c,"hun2hj",m)]).map(o=>({t:o.hj, ok:o.i===q.c.i, cls:"hjopt"}));
   if(q.type==="pic") return shuffle([q.c, ...distractors(q.c,"hj2pic",m)]).map(o=>({t:o.emo, ok:o.i===q.c.i, cls:"picopt"}));
   // order
@@ -1693,13 +1719,15 @@ function renderExamQ(){
   $("exProg").style.width=(EX.i/n*100)+"%";
   const spk=`<button class="spk" id="exSpk">🔊</button>`;
   let ask="", showH="", talk="";
-  if(q.type==="read"){ ask="다음 漢字語를 바르게 읽은 것은?"; showH=`<span class="word">${q.w[0]}</span>`; }
-  else if(q.type==="hun"){ ask="다음 漢字의 뜻(훈)과 소리(음)는?"; showH=`<span class="hj">${q.c.hj}</span>`; }
-  else if(q.type==="listen"){ ask=`잘 듣고 찾아 봐! ${spk}`; showH=`<span class="ear">👂</span>`; talk=`${q.c.hun} ${q.c.eum}! 어디 있을까?`; }
+  if(q.type==="read"){ ask="다음 밑줄 친 漢字語의 讀音(읽는 소리)은?"; showH=`<span class="sent">${sentHTML(q.w[0])}</span>`; }
+  else if(q.type==="pick"){ ask="다음 訓(뜻)과 音(소리)에 맞는 漢字는?"; showH=`<span class="txt">${q.c.hun} ${q.c.eum}</span>`; }
+  else if(q.type==="hun"){ ask="다음 漢字의 訓(뜻)과 音(소리)은?"; showH=`<span class="hj">${q.c.hj}</span>`; }
+  else if(q.type==="listen"){ ask=`잘 듣고 찾아 봐! ${spk}`; showH=`<button class="bigspk press" id="exBig">🔊</button>`; talk=`${q.c.hun} ${q.c.eum}! 어디 있을까?`; }
   else if(q.type==="pic"){ ask=`이 한자는 무슨 그림일까? ${spk}`; showH=`<span class="hj">${q.c.hj}</span>`; talk="이 한자는 무슨 그림일까?"; }
-  else { ask = k.easy ? `빨간 선은 몇 번째로 쓸까? ${spk}` : "빨간 획은 몇 번째로 쓸까요?"; showH=strokeSVG(q.d,q.k); talk="빨간 선은 몇 번째로 쓸까?"; }
+  else { ask = k.easy ? `빨간 선은 몇 번째로 쓸까? ${spk}` : "다음 漢字의 빨간 획은 몇 번째로 쓰는지 고르세요."; showH=strokeSVG(q.d,q.k); talk="빨간 선은 몇 번째로 쓸까?"; }
   $("exAsk").innerHTML=ask; $("exShow").innerHTML=showH;
   if($("exSpk")) $("exSpk").onclick=()=>say(talk);
+  if($("exBig")) $("exBig").onclick=()=>say(talk);
   if(k.easy && talk) setTimeout(()=>say(talk),250);
   const box=$("exOpts"); box.innerHTML=""; box.classList.toggle("three", q.opts.length===3);
   let locked=false;
@@ -1728,9 +1756,9 @@ function finishExam(){
   const passed=score>=pass;
   p.exams.push({key:EX.key, score, n, pass:passed, secs, t:Date.now()}); save();
   const ansText=q=>q.opts.find(o=>o.ok).t, myText=(q,j)=>q.opts[EX.ans[j]]?.t||"-";
-  const qText=q=> q.type==="read"? q.w[0] : q.c.hj;
+  const qText=q=> q.type==="read"? q.w[0] : q.type==="pick" ? `${q.c.hun} ${q.c.eum}` : q.c.hj;
   const wl=wrongs.map(q=>{ const j=qs.indexOf(q);
-    const extra = q.type==="read"||q.type==="hun" ? "" : ` <span class="wm">(${q.c.hun} ${q.c.eum})</span>`;
+    const extra = ["read","hun","pick"].includes(q.type) ? "" : ` <span class="wm">(${q.c.hun} ${q.c.eum})</span>`;
     return `<div class="wl"><span class="wq">${qText(q)}</span><span class="wa">정답 ${ansText(q)}</span>${extra}
       <span class="wm">${SEC[q.type]} · 내 답 ${myText(q,j)}</span></div>`; }).join("");
   $("exRes").innerHTML=`
@@ -1746,8 +1774,8 @@ function finishExam(){
   tone(passed?"fan":"ok");
   if(passed) speakClip("pass", `${k.call}, 합격이야! 정말 대단해!`); else say(`${k.call}, ${score}개 맞았어! 다음엔 더 잘할 수 있어!`);
   if(passed) setTimeout(()=>{ burst(document.querySelector(".stamp"),14,["🎉","⭐","✨"]); lastRun=0; kidRun(); },300);
-  bump("quiz");
-  setTimeout(()=>{ giveSticker("exam"); if(passed) giveSticker("goal"); },1500);
+  // 스티커는 한 번에 하나: 목표를 끝냈으면 목표 스티커만 받음
+  if(!bump("quiz")) setTimeout(()=>giveSticker(passed?"goal":"exam"),1500);
 }
 
 renderProfiles();
