@@ -73,6 +73,9 @@
   .chip{min-width:62px;height:62px;border-radius:18px;background:#f7f1e3;font-size:24px;padding:0 14px}
   .chip.on{background:var(--kid);color:#fff}
   .chip.ava{font-size:34px;padding:0}
+  .chip.ch{height:auto;padding:8px 14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px;border:4px solid transparent}
+  .chip.ch img{width:86px;height:86px;border-radius:50%;object-fit:cover;object-position:top;background:#fff}
+  .chip.ch.on{background:var(--kidsoft);color:var(--ink);border-color:var(--kid)}
   .chip.col{width:62px;padding:0;border:4px solid transparent}
   .chip.col.on{border-color:var(--ink)}
   .edbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -286,6 +289,29 @@
   .pcard textarea{width:100%;min-height:150px;font-size:20px;border:2px solid var(--line);border-radius:16px;padding:12px}
   .note{font-size:18px;color:var(--sub);margin-top:6px}
 
+  /* 뛰어가는 캐릭터 */
+  .parade{position:absolute;left:0;right:0;bottom:0;height:24vh;pointer-events:none;overflow:hidden;z-index:0}
+  .lap{position:absolute;bottom:4px;left:0;height:100%;animation:lap var(--dur,12s) linear infinite}
+  .lap .bob,.runner .bob{height:100%;animation:bob .26s ease-in-out infinite alternate;transform-origin:50% 100%}
+  .lap img,.runner img{height:100%;width:auto;filter:drop-shadow(0 8px 4px rgba(0,0,0,.12))}
+  .lap .dust,.runner .dust{position:absolute;bottom:0;left:-10px;font-size:28px;opacity:.6;animation:dust .5s linear infinite}
+  @keyframes lap{
+    0%{transform:translateX(-30vw) scaleX(1)}
+    48%{transform:translateX(108vw) scaleX(1)}
+    50%{transform:translateX(108vw) scaleX(-1)}
+    98%{transform:translateX(-30vw) scaleX(-1)}
+    100%{transform:translateX(-30vw) scaleX(1)}}
+  @keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}
+  @keyframes dust{from{transform:translateX(0) scale(.6);opacity:.7}to{transform:translateX(-40px) scale(1.2);opacity:0}}
+  .runner{position:fixed;bottom:0;left:0;height:30vh;z-index:25;pointer-events:none;animation:runOnce 2.4s linear forwards}
+  @keyframes runOnce{from{transform:translateX(-35vw)}to{transform:translateX(110vw)}}
+  #profiles > h1, #profiles > .profhint, #profiles > .kids{position:relative;z-index:1}
+  #profiles .parentbtn{z-index:2}
+  #profiles{justify-content:flex-start;padding-top:6vh}
+  .heroimg{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes breathe{50%{transform:translateY(-6px) scaleY(1.015)}}
+  .hero.run .heroimg{animation:bob .22s ease-in-out infinite alternate}
+  @media (prefers-reduced-motion:reduce){ .lap,.runner,.heroimg{animation:none!important} .lap{display:none} }
   .burst{position:fixed;pointer-events:none;font-size:44px;z-index:30;animation:pop .9s ease-out forwards}
   @keyframes pop{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
 </style>
@@ -298,6 +324,7 @@
   <div class="profhint" id="profHint"></div>
   <div class="kids" id="kidList"></div>
   <button class="parentbtn press" id="parentBtn">🔒 부모님</button>
+  <div class="parade" id="parade"></div>
 </section>
 
 <!-- 아이 홈 -->
@@ -502,13 +529,16 @@
       <input id="edName" maxlength="8" placeholder="예: 하늘" autocomplete="off">
       <label class="edl">나이 <small>(5살 이하는 소리·그림 위주로 바뀌어요)</small></label>
       <div class="chips" id="edAge"></div>
-      <label class="edl">캐릭터 그림 <small>(2D 그림을 추천해요 · 이 태블릿에만 저장)</small></label>
+      <label class="edl" id="edCharL">캐릭터 고르기</label>
+      <div class="chips" id="edChar"></div>
+      <label class="edl">캐릭터 그림 올리기 <small>(2D 그림 추천 · 이 태블릿에만 저장)</small></label>
       <div class="edbtns">
         <label class="sbtn go filebtn">🖼 전신 그림 고르기<input type="file" accept="image/*" id="edFileFull" hidden></label>
-        <label class="sbtn filebtn">🙂 얼굴 그림 고르기<input type="file" accept="image/*" id="edFileFace" hidden></label>
+        <label class="sbtn filebtn">🙂 반신 그림 고르기<input type="file" accept="image/*" id="edFileFace" hidden></label>
         <button class="sbtn" id="edClearImg">그림 지우기</button>
       </div>
-      <div class="note">그림이 없으면 아래 동물 캐릭터를 써요. 얼굴 그림은 없어도 돼요.</div>
+      <div class="note">전신 그림은 뛰어다니기·홈 화면에, 반신 그림은 동그란 얼굴 사진 자리에 써요. 반신 그림은 없어도 돼요.</div>
+      <label class="edl">동물 캐릭터</label>
       <div class="chips" id="edAva"></div>
       <label class="edl">색깔</label>
       <div class="chips" id="edColor"></div>
@@ -613,11 +643,16 @@ function avatarURL(pr){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${soft}"/><text x="50" y="54" font-size="62" text-anchor="middle" dominant-baseline="middle">${pr.avatar||"🐯"}</text></svg>`;
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
-function imgOf(id, kind){
-  const pr=profOf(id); if(!pr) return "";
-  if(kind==="face") return pr.face || pr.full || avatarURL(pr);
-  return pr.full || pr.face || avatarURL(pr);
+// 앱에 함께 넣는 기본 캐릭터 그림 (지금은 없음: 아이 그림은 태블릿에서만 등록)
+const BUILTIN = {};
+function picOf(pr, kind){
+  const b=BUILTIN[pr.char];
+  const full = pr.full || (b && b.full), face = pr.face || (b && b.face);
+  if(kind==="face") return face || full || avatarURL(pr);
+  return full || face || avatarURL(pr);
 }
+function imgOf(id, kind){ const pr=profOf(id); return pr ? picOf(pr, kind) : ""; }
+const hasFigure = pr=>!!(pr.full || BUILTIN[pr.char]);
 
 /* ═════════ 날짜·하루 목표 ═════════ */
 const dkey = (off=0)=>{ const d=new Date(); d.setDate(d.getDate()+off);
@@ -715,9 +750,32 @@ function renderProfiles(){
     a.onclick=()=>askPin(()=>openEditor(null), "아이를 추가할까요?");
     box.appendChild(a);
   }
+  renderParade();
   box.classList.toggle("has", DB.profiles.length>0);
   box.classList.toggle("many", DB.profiles.length>2);
   $("profHint").textContent = DB.profiles.length ? "누가 공부할까요?" : "부모님, 먼저 아이를 등록해 주세요 👇";
+}
+/* 뛰어다니는 아이들 */
+function runnerHTML(src){ return `<div class="bob"><img src="${src}" alt=""></div><span class="dust">💨</span>`; }
+function renderParade(){
+  const box=$("parade"); box.innerHTML="";
+  // 등록한 아이들의 캐릭터가 뛰어다님 (등록 전에는 동물 친구들)
+  const srcs = DB.profiles.length ? DB.profiles.map(pr=>picOf(pr,"full"))
+    : ["🐯","🐰"].map((a,j)=>avatarURL({avatar:a, color:j}));
+  srcs.forEach((src,j)=>{
+    const d=document.createElement("div"); d.className="lap";
+    const dur=11+j*1.7;
+    d.style.setProperty("--dur", dur+"s"); d.style.animationDelay = (-j*dur/srcs.length*0.9)+"s";
+    d.innerHTML=runnerHTML(src); box.appendChild(d);
+  });
+}
+let lastRun=0;
+function kidRun(){
+  if(!cur || Date.now()-lastRun<2600) return;
+  const pr=profOf(cur); if(!pr) return;
+  lastRun=Date.now();
+  const r=document.createElement("div"); r.className="runner"; r.innerHTML=runnerHTML(picOf(pr,"full"));
+  document.body.appendChild(r); setTimeout(()=>r.remove(), 2500);
 }
 function enterKid(id){
   cur=id; const k=K();
@@ -754,7 +812,8 @@ function renderGoal(){
     ${row("🎯","퀴즈",Math.min(r.quiz,g.quiz),g.quiz)}`;
 }
 $("heroBtn").onclick=()=>{
-  const h=$("hero"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop");
+  const h=$("hero"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop","run");
+  clearTimeout(h._t); h._t=setTimeout(()=>h.classList.remove("run"),1400);
   const line=pick(["오늘도 해 볼까?","같이 공부하자!","나는 할 수 있어!","한자 친구 출발!"]);
   $("hBubble").textContent=line; say(`${K().call}, ${line}`);
 };
@@ -914,7 +973,7 @@ $("wNext").onclick=()=>{
 };
 function writeSuccess(c){
   if(wFinished) return; wFinished=true;
-  tone("ok"); burst($("wArea"),10,["⭐","✨"]);
+  tone("ok"); burst($("wArea"),10,["⭐","✨"]); kidRun();
   $("wMsg").textContent = pick(["참 잘 썼어요! 🎉","멋진 글씨예요! ✨","최고예요! 👍"]);
   say(`잘 썼어! ${c.hun} ${c.eum}`);
   $("wNext").classList.add("pulse");
@@ -1038,7 +1097,7 @@ function answer(btn,o,c){
   if(o.i===c.i){
     locked=true; btn.classList.add("right"); tone("ok"); burst(btn,8);
     const firstTry=!btn.parentNode.querySelector(".wrong");
-    if(firstTry){ qStars++; p.wrong=p.wrong.filter(x=>x!==c.i); }
+    if(firstTry){ qStars++; p.wrong=p.wrong.filter(x=>x!==c.i); if(qStars%3===0) kidRun(); }
     $("qStars").textContent=qStars;
     $("qFeed").textContent= firstTry ? pick(["딩동댕! 🎉","최고예요! 👍","맞았어요! 🌟","잘했어요! 😊"]) : "이제 알았지요? 😊";
     say(`딩동댕! ${c.hun} ${c.eum}`); save();
@@ -1062,7 +1121,7 @@ function finish(){
   $("rMissed").textContent = missed.map(c=>c.hj).join(" ");
   show("result");
   say(`${k.call}, ${r>=.7?"정말 잘했어!":"잘하고 있어!"}`);
-  if(r>=.7) setTimeout(()=>burst($("rImg"),12,["⭐","🎉","✨"]),200);
+  if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
   bump("quiz");
   setTimeout(()=>{ giveSticker("quiz"); if(r>=0.8) giveSticker("quiz"); }, 1200);
 }
@@ -1098,7 +1157,7 @@ function giveSticker(kind){
       <button class="pill main" data-close>좋아요!</button>`, say:"선물 상자가 생겼어! 엄마 아빠에게 보여 줘!", sound:"fan"});
 }
 function goalCelebrate(off){
-  const k=K();
+  const k=K(); lastRun=0; kidRun();
   const html=`<img src="${imgOf(cur,"full")}" alt=""><h3>${["오늘","내일","모레"][off]} 목표 완료! 🎉</h3>
     <p>${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 할 수 있어요`:"정말 대단해요!"}</p>
     <button class="pill main" data-close>좋아요!</button>`;
@@ -1229,7 +1288,11 @@ function openEditor(id){
   const pr=id?profOf(id):null;
   const usedColors=DB.profiles.map(p=>p.color);
   ED = pr ? {...pr} : {id:"k"+Date.now().toString(36), name:"", age:7, avatar:AVATARS[DB.profiles.length%AVATARS.length],
-    color:[0,1,2,3,4,5].find(c=>!usedColors.includes(c)) ?? 0, full:null, face:null, isNew:true};
+    color:[0,1,2,3,4,5].find(c=>!usedColors.includes(c)) ?? 0, full:null, face:null, char:null, isNew:true};
+  $("edChar").innerHTML = Object.entries(BUILTIN).map(([key,b])=>
+    `<button class="chip ch" data-char="${key}"><img src="${b.face}" alt="">${b.label}</button>`).join("");
+  $("edChar").hidden = $("edCharL").hidden = !Object.keys(BUILTIN).length;
+  $("edChar").querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>{ ED.char=b.dataset.char; ED.full=null; ED.face=null; edRefresh(); });
   $("edTitle").textContent = pr ? `${pr.name} 정보 바꾸기` : "아이 추가하기";
   $("edName").value = ED.name;
   $("edDelete").hidden = !pr;
@@ -1237,7 +1300,7 @@ function openEditor(id){
   $("edAva").innerHTML = AVATARS.map(a=>`<button class="chip ava" data-ava="${a}">${a}</button>`).join("");
   $("edColor").innerHTML = COLORS.map((c,j)=>`<button class="chip col" data-col="${j}" style="background:${c[0]}"></button>`).join("");
   $("edAge").querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{ ED.age=+b.dataset.age; edRefresh(); });
-  $("edAva").querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ ED.avatar=b.dataset.ava; edRefresh(); });
+  $("edAva").querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ ED.avatar=b.dataset.ava; ED.char=null; ED.full=null; ED.face=null; edRefresh(); });
   $("edColor").querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{ ED.color=+b.dataset.col; edRefresh(); });
   edRefresh(); show("editor");
 }
@@ -1246,10 +1309,12 @@ function edRefresh(){
   document.documentElement.style.setProperty("--kid", color);
   document.documentElement.style.setProperty("--kidsoft", soft);
   $("edAge").querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("on", +b.dataset.age===ED.age));
-  $("edAva").querySelectorAll("[data-ava]").forEach(b=>b.classList.toggle("on", b.dataset.ava===ED.avatar));
+  const usingAnimal = !ED.char && !ED.full && !ED.face;
+  $("edChar").querySelectorAll("[data-char]").forEach(b=>b.classList.toggle("on", b.dataset.char===ED.char && !ED.full));
+  $("edAva").querySelectorAll("[data-ava]").forEach(b=>b.classList.toggle("on", usingAnimal && b.dataset.ava===ED.avatar));
   $("edColor").querySelectorAll("[data-col]").forEach(b=>b.classList.toggle("on", +b.dataset.col===ED.color));
-  $("edFull").src = ED.full || ED.face || avatarURL(ED);
-  $("edFace").src = ED.face || ED.full || avatarURL(ED);
+  $("edFull").src = picOf(ED,"full");
+  $("edFace").src = picOf(ED,"face");
   const nm=$("edName").value.trim();
   $("edCall").textContent = nm ? `"${callName(nm)}, 오늘도 해 볼까?"` : "이름을 넣으면 이렇게 불러요";
 }
@@ -1290,7 +1355,7 @@ $("edClearImg").onclick=()=>{ ED.full=null; ED.face=null; edRefresh(); };
 $("edSave").onclick=()=>{
   const nm=$("edName").value.trim();
   if(!nm){ alert("아이 이름을 넣어 주세요."); $("edName").focus(); return; }
-  const rec={id:ED.id, name:nm, age:ED.age, avatar:ED.avatar, color:ED.color, full:ED.full, face:ED.face};
+  const rec={id:ED.id, name:nm, age:ED.age, avatar:ED.avatar, color:ED.color, full:ED.full, face:ED.face, char:ED.char||null};
   const before=JSON.stringify(DB.profiles);
   const j=DB.profiles.findIndex(p=>p.id===ED.id);
   if(j>=0) DB.profiles[j]=rec; else DB.profiles.push(rec);
@@ -1464,7 +1529,7 @@ function finishExam(){
   show("examRes");
   tone(passed?"fan":"ok");
   say(passed ? `${k.call}, 합격이야! 정말 대단해!` : `${k.call}, ${score}개 맞았어! 다음엔 더 잘할 수 있어!`);
-  if(passed) setTimeout(()=>burst(document.querySelector(".stamp"),14,["🎉","⭐","✨"]),300);
+  if(passed) setTimeout(()=>{ burst(document.querySelector(".stamp"),14,["🎉","⭐","✨"]); lastRun=0; kidRun(); },300);
   bump("quiz");
   setTimeout(()=>{ giveSticker("exam"); if(passed) giveSticker("goal"); },1500);
 }
