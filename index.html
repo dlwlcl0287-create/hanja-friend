@@ -80,6 +80,24 @@
   .chip.col.on{border-color:var(--ink)}
   .edbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .filebtn{cursor:pointer;display:inline-block}
+  /* 목소리 */
+  #recorder{overflow:auto}
+  .recwrap{display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 0 30px}
+  #recList{display:flex;flex-direction:column;gap:12px;width:min(820px,96vw)}
+  .recrow{display:flex;align-items:center;gap:14px;background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 5px 0 var(--line);flex-wrap:wrap}
+  .recrow .rl{font-size:22px;width:150px}
+  .recrow .rs{flex:1;font-size:26px;min-width:200px}
+  .recrow .rb{display:flex;gap:8px}
+  .recbtn{height:58px;min-width:58px;padding:0 16px;border-radius:18px;background:#f7f1e3;font-size:22px}
+  .recbtn.rec{background:#ffe3e3;color:#c92a2a}
+  .recbtn.on{background:#e03131;color:#fff;animation:pulse 1s infinite}
+  .recbtn:disabled{opacity:.3}
+  .recrow .ok{color:var(--green);font-size:18px}
+  .vrow{display:flex;align-items:center;gap:12px;padding:8px 0;flex-wrap:wrap}
+  .vrow label{width:80px}
+  .vrow select{flex:1;font-size:20px;padding:10px;border-radius:14px;border:2px solid var(--line);font-family:inherit;min-width:180px}
+  .vrow input[type=range]{flex:1;accent-color:var(--orange);height:34px}
+  .vrow .vv{width:56px;text-align:right;color:var(--sub)}
   .parentbtn{position:absolute;right:24px;bottom:22px;font-size:22px;background:#fff;border-radius:999px;padding:12px 22px;color:var(--sub)}
 
   /* 아이 홈 */
@@ -312,6 +330,59 @@
   @keyframes breathe{50%{transform:translateY(-6px) scaleY(1.015)}}
   .hero.run .heroimg{animation:bob .22s ease-in-out infinite alternate}
   @media (prefers-reduced-motion:reduce){ .lap,.runner,.heroimg{animation:none!important} .lap{display:none} }
+  /* ─── 핸드폰 (좁은 화면) ─── */
+  @media (max-width:600px){
+    .screen{padding:10px 12px 14px}
+    .top{min-height:52px;gap:8px}
+    .back{width:50px;height:50px;font-size:24px;border-radius:16px}
+    .mini{width:44px;height:44px}
+    .top h2{font-size:21px}
+    .badge{font-size:17px;padding:7px 12px}
+    .counter{font-size:18px}
+    .hello{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    #profiles h1{font-size:40px}
+    .profhint{font-size:20px}
+    .homegrid{grid-template-columns:1fr;grid-template-rows:minmax(0,27%) minmax(0,1fr);gap:12px}
+    .bubble{font-size:17px;padding:8px 14px}
+    .hright{gap:12px}
+    .goal{padding:10px 14px;border-radius:22px}
+    .goal .gt{font-size:19px;margin-bottom:2px}
+    .grow{font-size:17px;gap:8px;padding:1px 0}
+    .grow .gi{width:28px;font-size:22px} .grow .gl{width:44px}
+    .dot{width:18px;height:18px}
+    .menu{gap:10px}
+    .mbtn{border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+    .mbtn .ic{font-size:36px} .mbtn .lb{font-size:21px}
+    .m5 .ic{font-size:30px}
+    .groups{grid-template-columns:1fr;gap:12px}
+    .group{padding:14px 18px} .group .gname{font-size:24px} .group .gch{font-size:22px}
+    .stage{gap:6px}
+    .nav{width:46px;height:46px;font-size:22px}
+    .flip{width:calc(100vw - 130px);height:min(56vh,440px)}
+    .face2 .hj{font-size:min(26vh,170px)}
+    .bar{gap:10px;padding-top:10px}
+    .pill{height:56px;padding:0 18px;font-size:20px}
+    .wstage{flex-direction:column;gap:10px}
+    .winfo{flex-direction:row;width:auto;gap:14px}
+    .winfo .hj-s{font-size:52px} .winfo .emo{font-size:38px} .winfo .hun{font-size:26px}
+    .warea{width:min(92vw,50vh);height:min(92vw,50vh)}
+    .wmsg{font-size:19px;min-height:28px}
+    .qask{font-size:21px} .spk{width:54px;height:54px;font-size:24px}
+    .qshow{min-width:180px;min-height:150px;padding:8px 24px;border-radius:30px}
+    .opts{gap:12px} .opt{font-size:26px;border-radius:22px}
+    .exintro > img{max-height:24vh}
+    .exchoice{padding:14px 18px} .exchoice .ei{font-size:40px} .exchoice .et{font-size:24px} .exchoice .ed{font-size:17px}
+    .exinfo{font-size:18px}
+    .exnum{font-size:17px}
+    .exhead{flex-direction:column;gap:10px;padding:16px 20px;text-align:center}
+    .shead img{height:80px} .shead .big{font-size:28px} .shead .sm{font-size:18px}
+    .srow{padding:8px 10px;gap:6px} .slots{gap:4px} .slot{border-width:2px}
+    .gift{width:52px;border-radius:14px}
+    .kidbtn .face{width:min(40vw,200px);height:min(40vw,200px);border-width:7px}
+    .kidbtn .nm{font-size:30px}
+    .recrow .rl{width:auto} .recrow .rs{font-size:20px;min-width:0;flex-basis:100%}
+    .pcard{font-size:18px}
+  }
   .burst{position:fixed;pointer-events:none;font-size:44px;z-index:30;animation:pop .9s ease-out forwards}
   @keyframes pop{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
 </style>
@@ -550,6 +621,20 @@
   </div>
 </section>
 
+<!-- 목소리 녹음 (부모님) -->
+<section id="recorder" class="screen">
+  <div class="top">
+    <button class="back press" id="recBack">⬅️</button>
+    <img class="mini" id="recFace" alt="">
+    <h2 id="recTitle">목소리 녹음</h2>
+  </div>
+  <div class="recwrap">
+    <div class="note" style="font-size:20px;text-align:center">🎙 녹음을 누르고 아래 말을 읽어 주세요. 다 읽으면 ⏹ 을 눌러요 (최대 6초).<br>
+      녹음하지 않은 말은 태블릿 목소리로 읽어 줘요. 녹음은 이 태블릿 안에만 저장돼요.</div>
+    <div id="recList"></div>
+  </div>
+</section>
+
 <!-- 모달 -->
 <div class="overlay" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="overlay" id="pin">
@@ -674,16 +759,69 @@ function bump(type, val){
 }
 
 /* ═════════ 소리 ═════════ */
+/* 읽어 주는 목소리: 태블릿에 있는 한국어 목소리 중에서 고름 (부모님 화면에서 설정) */
+DB.voice = Object.assign({uri:"", rate:0.85, pitch:1.15}, DB.voice||{});
 let voice=null;
-function pickVoice(){ const v=speechSynthesis.getVoices(); voice=v.find(x=>/^ko/i.test(x.lang))||null; }
+const koVoices = ()=>("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(x=>/^ko/i.test(x.lang));
+function pickVoice(){
+  const v=koVoices();
+  voice = v.find(x=>x.voiceURI===DB.voice.uri) || v.find(x=>x.localService) || v[0] || null;
+  try{ if(screenNow==="parent") renderVoiceCard(); }catch(e){ /* 처음 불러올 때는 아직 화면이 없음 */ }
+}
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
 const noEmoji = t=>t.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]/gu,"").trim();
-function say(t){
+function say(t, keepClip){
+  if(!keepClip) stopClip();
   if(!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(noEmoji(t)); u.lang="ko-KR"; u.rate=0.85; u.pitch=1.15;
+  const u=new SpeechSynthesisUtterance(noEmoji(t)); u.lang="ko-KR"; u.rate=DB.voice.rate; u.pitch=DB.voice.pitch;
   if(voice) u.voice=voice; speechSynthesis.speak(u);
 }
+
+/* 부모님이 녹음한 목소리 (이 태블릿의 IndexedDB에 저장) */
+const REC_LINES = [
+  {key:"greet",   label:"👋 인사",      script:k=>`${k.call}, 오늘도 해 볼까?`},
+  {key:"correct", label:"⭕ 정답",      script:()=>"딩동댕! 맞았어!"},
+  {key:"great",   label:"👏 칭찬",      script:k=>`${k.call}, 정말 잘했어!`},
+  {key:"retry",   label:"🤔 다시 해 보기", script:()=>"괜찮아, 다시 골라 볼까?"},
+  {key:"sticker", label:"🌟 스티커",    script:()=>"우와, 스티커를 받았네!"},
+  {key:"goal",    label:"🎯 목표 완료",  script:k=>`${k.call}, 오늘 목표를 다 했어! 최고야!`},
+  {key:"pass",    label:"🏆 시험 합격",  script:k=>`${k.call}, 합격이야! 정말 대단해!`},
+];
+const idb = (()=>{
+  let dbp=null;
+  const open=()=> dbp || (dbp=new Promise((ok,no)=>{
+    const r=indexedDB.open("hanja8-audio",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("clips");
+    r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);
+  }));
+  const run=async(mode,fn)=>{ const db=await open(); return new Promise((ok,no)=>{
+    const t=db.transaction("clips",mode), req=fn(t.objectStore("clips"));
+    t.oncomplete=()=>ok(req && req.result); t.onerror=()=>no(t.error); }); };
+  return { get:k=>run("readonly",s=>s.get(k)), set:(k,v)=>run("readwrite",s=>s.put(v,k)),
+           del:k=>run("readwrite",s=>s.delete(k)), keys:()=>run("readonly",s=>s.getAllKeys()) };
+})();
+const clipURL = {};
+async function loadClips(){
+  try{
+    const keys=await idb.keys();
+    for(const k in clipURL) if(!keys.includes(k)){ URL.revokeObjectURL(clipURL[k]); delete clipURL[k]; }
+    for(const k of keys){ if(clipURL[k]) continue; const b=await idb.get(k); if(b) clipURL[k]=URL.createObjectURL(b); }
+  }catch(e){}
+}
+let curClip=null;
+function stopClip(){ if(curClip){ curClip.onended=null; curClip.pause(); curClip=null; } }
+// 녹음이 있으면 부모님 목소리로, 없으면 태블릿 목소리로. after는 그 다음에 이어서 읽을 말
+function speakClip(key, text, after, kidId=cur){
+  const url=clipURL[`${kidId}:${key}`];
+  const fallback=()=>say(after ? `${text} ${after}` : text);
+  stopClip(); if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(!url) return fallback();
+  const a=new Audio(url); curClip=a;
+  a.onended=()=>{ if(curClip===a){ curClip=null; if(after) say(after); } };
+  a.play().catch(()=>{ if(curClip===a){ curClip=null; fallback(); } });
+}
+loadClips();
 const sayHun = c=>say(`${c.hun} ${c.eum}`);
 let actx=null;
 function tone(kind){
@@ -739,7 +877,7 @@ function renderProfiles(){
     b.onclick=()=>{
       if(b.classList.contains("hop")) return;
       b.classList.add("hop"); tone("tick");
-      say(`${k.call}, 오늘도 해 볼까?`);
+      speakClip("greet", `${k.call}, 오늘도 해 볼까?`, null, k.id);
       setTimeout(()=>{ b.classList.remove("hop"); enterKid(k.id); }, 1300);
     };
     box.appendChild(b);
@@ -815,7 +953,7 @@ $("heroBtn").onclick=()=>{
   const h=$("hero"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop","run");
   clearTimeout(h._t); h._t=setTimeout(()=>h.classList.remove("run"),1400);
   const line=pick(["오늘도 해 볼까?","같이 공부하자!","나는 할 수 있어!","한자 친구 출발!"]);
-  $("hBubble").textContent=line; say(`${K().call}, ${line}`);
+  $("hBubble").textContent=line; speakClip("greet", `${K().call}, ${line}`);
 };
 document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
   const a=b.dataset.act;
@@ -975,7 +1113,7 @@ function writeSuccess(c){
   if(wFinished) return; wFinished=true;
   tone("ok"); burst($("wArea"),10,["⭐","✨"]); kidRun();
   $("wMsg").textContent = pick(["참 잘 썼어요! 🎉","멋진 글씨예요! ✨","최고예요! 👍"]);
-  say(`잘 썼어! ${c.hun} ${c.eum}`);
+  speakClip("great", "잘 썼어!", `${c.hun} ${c.eum}`);
   $("wNext").classList.add("pulse");
   const today=dayRec(P(),dkey(0));
   bump("write", c.i);
@@ -1100,12 +1238,12 @@ function answer(btn,o,c){
     if(firstTry){ qStars++; p.wrong=p.wrong.filter(x=>x!==c.i); if(qStars%3===0) kidRun(); }
     $("qStars").textContent=qStars;
     $("qFeed").textContent= firstTry ? pick(["딩동댕! 🎉","최고예요! 👍","맞았어요! 🌟","잘했어요! 😊"]) : "이제 알았지요? 😊";
-    say(`딩동댕! ${c.hun} ${c.eum}`); save();
+    speakClip("correct", "딩동댕!", `${c.hun} ${c.eum}`); save();
     setTimeout(next, 1700);
   }else{
     btn.classList.add("wrong"); tone("no");
     $("qFeed").textContent="다시 골라 볼까요? 🤔";
-    if(K().easy) say("다시 골라 봐!");
+    if(K().easy || clipURL[`${cur}:retry`]) speakClip("retry", "다시 골라 봐!");
     if(!missed.includes(c)) missed.push(c);
     if(!p.wrong.includes(c.i)) p.wrong.push(c.i);
     save();
@@ -1120,7 +1258,7 @@ function finish(){
   $("rScore").textContent = k.easy ? "" : `${n}문제 중 ${qStars}문제를 한 번에 맞혔어요`;
   $("rMissed").textContent = missed.map(c=>c.hj).join(" ");
   show("result");
-  say(`${k.call}, ${r>=.7?"정말 잘했어!":"잘하고 있어!"}`);
+  if(r>=.7) speakClip("great", `${k.call}, 정말 잘했어!`); else say(`${k.call}, 잘하고 있어!`);
   if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
   bump("quiz");
   setTimeout(()=>{ giveSticker("quiz"); if(r>=0.8) giveSticker("quiz"); }, 1200);
@@ -1136,7 +1274,7 @@ function nextModal(){
   if(!mq.length){ mOpen=false; $("modal").classList.remove("on"); if(screenNow==="home") renderHome(); return; }
   mOpen=true; const m=mq.shift();
   $("mbox").innerHTML=m.html; $("modal").classList.add("on");
-  if(m.say) setTimeout(()=>say(m.say),100);
+  if(m.say) setTimeout(()=> m.clip ? speakClip(m.clip, m.say) : say(m.say), 100);
   if(m.sound) tone(m.sound);
   if(m.auto) mTimer=setTimeout(nextModal, m.auto);
   const btn=$("mbox").querySelector("[data-close]"); if(btn) btn.onclick=e=>{ e.stopPropagation(); nextModal(); };
@@ -1152,7 +1290,7 @@ function giveSticker(kind){
   const n=p.stickers.length;
   document.querySelectorAll(".stN").forEach(x=>x.textContent=n);
   queueModal({html:`<div class="mbig">${e}</div><h3>스티커를 받았어요!</h3><p>${n}번째 스티커 · 10개 모으면 🎁</p>`,
-              say:"스티커를 받았어!", sound:"fan", auto:2200});
+              say:"스티커를 받았어!", clip:"sticker", sound:"fan", auto:2600});
   if(n%10===0) queueModal({html:`<div class="mbig">🎁</div><h3>선물 상자가 생겼어요!</h3><p>엄마 아빠에게 보여 주세요 💌</p>
       <button class="pill main" data-close>좋아요!</button>`, say:"선물 상자가 생겼어! 엄마 아빠에게 보여 줘!", sound:"fan"});
 }
@@ -1161,7 +1299,7 @@ function goalCelebrate(off){
   const html=`<img src="${imgOf(cur,"full")}" alt=""><h3>${["오늘","내일","모레"][off]} 목표 완료! 🎉</h3>
     <p>${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 할 수 있어요`:"정말 대단해요!"}</p>
     <button class="pill main" data-close>좋아요!</button>`;
-  queueModal({html, sound:"fan",
+  queueModal({html, sound:"fan", clip:"goal",
     say:`${k.call}, ${["오늘","내일","모레"][off]} 목표를 다 했어! ${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 해 볼까?`:"정말 대단해!"}`});
   giveSticker("goal");
 }
@@ -1259,6 +1397,7 @@ function renderParent(){
       <div style="margin-top:10px">${gifts}</div>
       <div class="gl" style="margin-top:8px">
         <button class="sbtn" data-edit="${id}">✏️ 이름·캐릭터 바꾸기</button>
+        <button class="sbtn" data-rec="${id}">🎙 목소리 녹음 ${REC_LINES.filter(l=>clipURL[`${id}:${l.key}`]).length}/${REC_LINES.length}</button>
         <button class="sbtn warn" data-reset="${id}">기록 지우기</button>
       </div>
     </div>`;
@@ -1266,6 +1405,7 @@ function renderParent(){
   if(DB.profiles.length<6) html+=`<div class="pcard" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:200px">
     <div style="font-size:70px">👶</div><button class="pill main" id="pAddKid">＋ 아이 추가하기</button>
     <div class="note">이름·나이·캐릭터 그림을 등록해요</div></div>`;
+  html+=`<div class="pcard" id="voiceCard"></div>`;
   html+=`<div class="pcard"><h3>🎁 선물 목록</h3>
     <textarea id="giftText">${DB.gifts.join("\n")}</textarea>
     <div class="note">한 줄에 하나씩 적어요. 스티커 10개마다 위에서부터 차례로 선물이 생겨요.</div>
@@ -1274,6 +1414,8 @@ function renderParent(){
   grid.innerHTML=html;
   grid.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ const [id,box]=b.dataset.open.split(":"); openGift(id,+box); });
   grid.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
+  grid.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>openRecorder(b.dataset.rec));
+  renderVoiceCard();
   const add=$("pAddKid"); if(add) add.onclick=()=>openEditor(null);
   grid.querySelectorAll("[data-reset]").forEach(b=>b.onclick=()=>{ const id=b.dataset.reset;
     if(confirm(`${KIDS[id].name}의 스티커·공부 기록을 모두 지울까요? 되돌릴 수 없어요.`)){
@@ -1369,8 +1511,82 @@ $("edDelete").onclick=()=>{
   const pr=profOf(ED.id); if(!pr) return;
   if(!confirm(`${pr.name}을(를) 지울까요? 스티커와 공부 기록도 모두 지워지고 되돌릴 수 없어요.`)) return;
   DB.profiles=DB.profiles.filter(p=>p.id!==ED.id); delete DB.kids[ED.id];
+  REC_LINES.forEach(l=>idb.del(`${ED.id}:${l.key}`).catch(()=>{})); setTimeout(loadClips,300);
   rebuildKids(); save(); renderParent(); show("parent");
 };
+
+/* ═════════ 읽어 주는 목소리 설정 (부모님) ═════════ */
+function renderVoiceCard(){
+  const box=$("voiceCard"); if(!box) return;
+  const list=koVoices();
+  const opts = list.length
+    ? list.map(v=>`<option value="${v.voiceURI}" ${voice&&v.voiceURI===voice.voiceURI?"selected":""}>${v.name}${v.localService?"":" (인터넷)"}</option>`).join("")
+    : `<option>태블릿 기본 목소리</option>`;
+  box.innerHTML=`<h3>🔊 읽어 주는 목소리</h3>
+    <div class="vrow"><label>목소리</label><select id="vSel" ${list.length?"":"disabled"}>${opts}</select></div>
+    <div class="vrow"><label>빠르기</label><input type="range" id="vRate" min="0.5" max="1.3" step="0.05" value="${DB.voice.rate}"><span class="vv" id="vRateV"></span></div>
+    <div class="vrow"><label>높낮이</label><input type="range" id="vPitch" min="0.6" max="1.8" step="0.05" value="${DB.voice.pitch}"><span class="vv" id="vPitchV"></span></div>
+    <div class="gl"><button class="sbtn go" id="vTest">🔊 들어 보기</button><button class="sbtn" id="vReset">처음 설정으로</button></div>
+    <div class="note">목록에 나오는 목소리는 태블릿마다 달라요. 아이패드는 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 더 좋은 목소리를 내려받을 수 있어요.</div>`;
+  const show2=()=>{ $("vRateV").textContent=(+DB.voice.rate).toFixed(2); $("vPitchV").textContent=(+DB.voice.pitch).toFixed(2); };
+  show2();
+  if(list.length) $("vSel").onchange=e=>{ DB.voice.uri=e.target.value; voice=list.find(v=>v.voiceURI===DB.voice.uri)||voice; save(); voiceTest(); };
+  $("vRate").oninput=e=>{ DB.voice.rate=+e.target.value; show2(); };
+  $("vPitch").oninput=e=>{ DB.voice.pitch=+e.target.value; show2(); };
+  $("vRate").onchange=$("vPitch").onchange=()=>{ save(); voiceTest(); };
+  $("vTest").onclick=voiceTest;
+  $("vReset").onclick=()=>{ DB.voice={uri:"", rate:0.85, pitch:1.15}; save(); pickVoice(); renderVoiceCard(); voiceTest(); };
+}
+function voiceTest(){
+  const k=Object.values(KIDS)[0];
+  say(`${k?k.call:"친구야"}, 오늘도 해 볼까? 한 일, 두 이, 석 삼!`);
+}
+
+/* ═════════ 목소리 녹음 (부모님) ═════════ */
+let RID=null, mediaRec=null, recKey=null, recTimer=null, recStream=null;
+function openRecorder(id){
+  RID=id; $("recTitle").textContent=`${KIDS[id].name}에게 들려줄 목소리`; $("recFace").src=imgOf(id,"face");
+  renderRecorder(); show("recorder");
+}
+function renderRecorder(){
+  const k=KIDS[RID], canRec=!!(navigator.mediaDevices && window.MediaRecorder);
+  $("recList").innerHTML = (canRec?"":`<div class="pcard" style="color:var(--red)">이 브라우저에서는 녹음을 할 수 없어요. 태블릿의 Safari나 Chrome 최신 버전에서 열어 주세요.</div>`) +
+    REC_LINES.map(l=>{ const has=!!clipURL[`${RID}:${l.key}`], on=recKey===l.key;
+      return `<div class="recrow"><div class="rl">${l.label}${has?`<div class="ok">✓ 녹음됨</div>`:""}</div>
+        <div class="rs">"${l.script(k)}"</div>
+        <div class="rb">
+          <button class="recbtn rec ${on?"on":""}" data-r="${l.key}" ${canRec&&(!recKey||on)?"":"disabled"}>${on?"⏹ 그만":"🎙 녹음"}</button>
+          <button class="recbtn" data-p="${l.key}" ${has&&!recKey?"":"disabled"}>▶</button>
+          <button class="recbtn" data-d="${l.key}" ${has&&!recKey?"":"disabled"}>🗑</button>
+        </div></div>`; }).join("");
+  $("recList").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=> recKey ? stopRec() : startRec(b.dataset.r));
+  $("recList").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>speakClip(b.dataset.p, "", null, RID));
+  $("recList").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("이 녹음을 지울까요?")) return;
+    await idb.del(`${RID}:${b.dataset.d}`); await loadClips(); renderRecorder(); });
+}
+async function startRec(key){
+  stopClip(); if("speechSynthesis" in window) speechSynthesis.cancel();
+  try{ recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); }
+  catch(e){ alert("마이크를 쓸 수 없어요. 브라우저에서 마이크 사용을 허용해 주세요."); return; }
+  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  const chunks=[];
+  mediaRec=new MediaRecorder(recStream, type?{mimeType:type, audioBitsPerSecond:64000}:{});
+  mediaRec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  mediaRec.onstop=async()=>{
+    clearTimeout(recTimer); recStream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:mediaRec.mimeType||type||"audio/webm"}), k2=recKey;
+    mediaRec=null; recKey=null;
+    if(blob.size>800){ try{ await idb.set(`${RID}:${k2}`, blob); await loadClips(); }catch(e){ alert("녹음을 저장하지 못했어요."); } }
+    renderRecorder();
+    if(clipURL[`${RID}:${k2}`]) setTimeout(()=>speakClip(k2,"",null,RID),200);
+  };
+  recKey=key; mediaRec.start(); tone("tick");
+  recTimer=setTimeout(stopRec, 6000);
+  renderRecorder();
+}
+function stopRec(){ if(mediaRec && mediaRec.state!=="inactive") mediaRec.stop(); }
+$("recBack").onclick=()=>{ stopRec(); renderParent(); show("parent"); };
 
 /* ═════════ 8급 모의시험 ═════════
    실제 시험(한국어문회 8급): 50문항 · 35문항 이상 합격
@@ -1528,7 +1744,7 @@ function finishExam(){
   $("exAgain").onclick=()=>openExam();
   show("examRes");
   tone(passed?"fan":"ok");
-  say(passed ? `${k.call}, 합격이야! 정말 대단해!` : `${k.call}, ${score}개 맞았어! 다음엔 더 잘할 수 있어!`);
+  if(passed) speakClip("pass", `${k.call}, 합격이야! 정말 대단해!`); else say(`${k.call}, ${score}개 맞았어! 다음엔 더 잘할 수 있어!`);
   if(passed) setTimeout(()=>{ burst(document.querySelector(".stamp"),14,["🎉","⭐","✨"]); lastRun=0; kidRun(); },300);
   bump("quiz");
   setTimeout(()=>{ giveSticker("exam"); if(passed) giveSticker("goal"); },1500);
