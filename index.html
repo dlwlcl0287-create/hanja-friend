@@ -122,10 +122,10 @@
   .goal.done{background:#e6f9ef}
   .goal .gsub{font-size:19px;color:var(--sub);margin:2px 0 6px;display:flex;align-items:center;gap:10px}
   .goal .gsub b{color:var(--ink);font-weight:400;font-size:22px}
-  .tpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .tbtn small{display:block;font-family:var(--hanja);font-size:14px;color:var(--sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
   .tpick{gap:6px}
-  .tbtn{background:var(--kidsoft);border:0;border-radius:16px;padding:6px 4px;font:inherit;font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .tbtn{background:var(--kidsoft);border:0;border-radius:16px;padding:6px 4px;font:inherit;font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;white-space:nowrap;min-width:0;overflow:hidden}
   .tchg{background:#f3ead6;border:0;border-radius:12px;padding:4px 12px;font:inherit;font-size:16px;color:var(--sub);cursor:pointer}
   .gact{width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:14px}
   .gbar2{flex:1;height:16px;border-radius:9px;background:#f3ead6;overflow:hidden}
@@ -139,9 +139,27 @@
   .mbtn .lb{font-size:clamp(24px,4vh,34px)}
   .m1{background:var(--yellow)} .m2{background:#ffd0a8} .m3{background:#9ee6c0} .m4{background:#d7c8ff}
   .menu{grid-template-rows:1fr 1fr .62fr}
-  .m5,.m6{flex-direction:row;gap:14px;background:#a8d8ff}
-  .m6{background:#ffc2d6}
-  .m5 .ic,.m6 .ic{font-size:clamp(36px,6vh,58px)}
+  .menu{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .m1,.m2,.m3,.m4{grid-column:span 3}
+  .m5,.m6,.m7{grid-column:span 2;flex-direction:row;gap:10px;background:#a8d8ff}
+  .m6{background:#ffc2d6} .m7{background:#bdeccb}
+  .m5 .ic,.m6 .ic,.m7 .ic{font-size:clamp(32px,5.5vh,52px)}
+  .m5 .lb,.m6 .lb,.m7 .lb{font-size:clamp(20px,3.4vh,30px);white-space:nowrap}
+
+  /* 짝 찾기 */
+  .mgrid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;padding:6px 4px 4px;min-height:0;perspective:900px}
+  .mc{position:relative;border:0;background:none;padding:0;cursor:pointer;min-height:0;transform-style:preserve-3d;transition:transform .35s}
+  .mc.open,.mc.done{transform:rotateY(180deg)}
+  .mc .fc{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--line)}
+  .mc .bk{background:var(--kid);color:#fff;font-size:clamp(34px,6vh,54px);
+    background-image:radial-gradient(rgba(255,255,255,.18) 2px,transparent 2px);background-size:18px 18px}
+  .mc .fr{background:#fff;transform:rotateY(180deg)}
+  .mc .fr .mh{font-family:var(--hanja);font-size:clamp(48px,10vh,92px);line-height:1}
+  .mc .fr .me{font-size:clamp(30px,6vh,52px);line-height:1}
+  .mc .fr .mt{font-size:clamp(22px,4vh,34px);margin-top:4px}
+  .mc.done .fr{background:#e6f9ef;box-shadow:0 6px 0 #b6e8c9}
+  .mc.nope .fr{animation:nope .4s}
+  @media (orientation:portrait){ .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
   /* 풍선 게임 */
   .gfield{position:relative;flex:1;overflow:hidden;border-radius:30px;margin:0 16px 16px;
@@ -389,7 +407,8 @@
     .menu{gap:10px}
     .mbtn{border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
     .mbtn .ic{font-size:36px} .mbtn .lb{font-size:21px}
-    .m5 .ic,.m6 .ic{font-size:30px} .m5 .lb,.m6 .lb{font-size:18px}
+    .m5,.m6,.m7{flex-direction:column;gap:2px} .m5 .ic,.m6 .ic,.m7 .ic{font-size:26px} .m5 .lb,.m6 .lb,.m7 .lb{font-size:15px}
+    .mgrid{gap:8px} .mc .fc{border-radius:16px}
     .gfield{margin:0 8px 8px;border-radius:22px}
     .groups{grid-template-columns:1fr;gap:12px}
     .group{padding:14px 18px} .group .gname{font-size:24px} .group .gch{font-size:22px}
@@ -449,14 +468,14 @@
       <button class="herobtn" id="heroBtn" aria-label="캐릭터"></button>
     </div>
     <div class="hright">
-      <div class="goal" id="goalBox"></div>
       <div class="menu">
         <button class="mbtn m1" data-act="card"><span class="ic">🃏</span><span class="lb">한자 카드</span></button>
         <button class="mbtn m2" data-act="write"><span class="ic">✍️</span><span class="lb">따라 쓰기</span></button>
         <button class="mbtn m3" data-act="quiz"><span class="ic">🎯</span><span class="lb">퀴즈</span></button>
         <button class="mbtn m4" data-act="stickers"><span class="ic">🎁</span><span class="lb">스티커</span></button>
-        <button class="mbtn m5" data-act="exam"><span class="ic">📝</span><span class="lb">8급 모의시험</span></button>
+        <button class="mbtn m5" data-act="exam"><span class="ic">📝</span><span class="lb">모의시험</span></button>
         <button class="mbtn m6" data-act="game"><span class="ic">🎈</span><span class="lb">풍선 게임</span></button>
+        <button class="mbtn m7" data-act="match"><span class="ic">🧩</span><span class="lb">짝 찾기</span></button>
       </div>
     </div>
   </div>
@@ -571,6 +590,17 @@
     <div class="badge">🎈 <span id="gScore">0</span></div>
   </div>
   <div class="gfield" id="gField"><button class="gcall press" id="gCall"></button></div>
+</section>
+
+<!-- 짝 찾기 -->
+<section id="match" class="screen">
+  <div class="top">
+    <button class="back press" id="matchBack">⬅️</button>
+    <img class="mini kidface" alt="">
+    <h2>한자와 뜻을 짝지어요</h2>
+    <div class="badge">🧩 <span id="mScore">0</span> / <span id="mTotal">6</span></div>
+  </div>
+  <div class="mgrid" id="mGrid"></div>
 </section>
 
 <!-- 모의시험: 시작 -->
@@ -730,10 +760,9 @@ const ALL = DATA.map((d,i)=>({i, hj:d[0], hun:d[1], eum:d[2], ex:d[3], exh:d[4],
 
 /* ═════════ 아이 프로필 ═════════
    이름·나이·캐릭터 그림은 부모님이 태블릿에서 직접 등록 (이 태블릿 안에만 저장) */
-const GOAL_AHEAD = 3; // 오늘 + 내일 + 모레까지 이어서 할 수 있음
 const COLORS = [["#3b5bdb","#dbe4ff"],["#e64980","#ffdeeb"],["#2b8a3e","#d3f9d8"],["#e8590c","#ffe8cc"],["#7048e8","#e5dbff"],["#0c8599","#c5f6fa"]];
 const AVATARS = ["🐯","🐰","🐻","🦊","🐼","🐧","🦁","🐨","🦄","🐶","🐱","🐸"];
-// 나이와 상관없이 모두 같은 난이도·같은 하루 목표
+// 나이와 상관없이 모두 같은 난이도
 function ageCfg(age){
   return {easy:false, goal:{card:5, write:3, quiz:1}, quizN:10, opts:4};
 }
@@ -785,43 +814,17 @@ function picOf(pr, kind){
 function imgOf(id, kind){ const pr=profOf(id); return pr ? picOf(pr, kind) : ""; }
 const hasFigure = pr=>!!(pr.full || BUILTIN[pr.char]);
 
-/* ═════════ 날짜·하루 목표 ═════════ */
+/* ═════════ 날짜·스티커 기록 ═════════ */
 const dkey = (off=0)=>{ const d=new Date(); d.setDate(d.getDate()+off);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const dayRec = (p,key)=>{ const r = p.days[key] || (p.days[key]={card:[], write:[], quiz:0});
-  if(!("topic" in r)) r.topic=null; return r; };
-// 그날 고른 주제의 한자 목록
-// 하루 주제: 숫자·자연요일(10개)·학교나라는 그대로, 방향모양·사람가족만 5~6개씩 둘로 나눔
-const TOPICS = GROUPS.flatMap(g=>{ const n=g.to-g.from; if(n<=10) return [g];
-  const h=g.from+Math.ceil(n/2);
-  return [{name:g.name+" ①", from:g.from, to:h}, {name:g.name+" ②", from:h, to:g.to}]; });
-const topicItems = t=> t==null ? [] : ALL.slice(TOPICS[t].from, TOPICS[t].to);
-// 주제 목표 진행: 카드(모두 뒤집기) · 쓰기(모두 쓰기) · 퀴즈(그 주제로 1번)
-function goalProg(r){
-  const items=topicItems(r.topic), has=a=>items.filter(c=>a.includes(c.i)).length;
-  return {n:items.length, card:has(r.card), write:has(r.write), quiz:Math.min(r.quiz,1)};
-}
-function dayDone(id,key){
-  const r=DB.kids[id].days[key]; if(!r) return false;
-  if(r.done) return true;                      // 예전 기록(주제 없이 끝낸 날)도 완료로 봄
-  if(r.topic==null) return false;
-  const g=goalProg(r); return g.card>=g.n && g.write>=g.n && g.quiz>=1;
-}
-function activeOff(id){ for(let k=0;k<GOAL_AHEAD;k++) if(!dayDone(id,dkey(k))) return k; return GOAL_AHEAD; }
-// 활동을 '지금 진행 중인 날'의 목표에 더함 (오늘 끝나면 내일 목표로 이어짐)
-function bump(type, val){
-  const off=activeOff(cur); if(off>=GOAL_AHEAD) return false;
-  const key=dkey(off), r=dayRec(P(),key);
-  if(r.topic==null) return false;                       // 주제를 먼저 골라야 목표에 들어감
-  if(type==="quiz"){ if(!topicItems(r.topic).every(c=>val.includes(c))) return false; r.quiz++; }  // 그 주제 한자가 모두 들어간 퀴즈만
-  else { if(!topicItems(r.topic).some(c=>c.i===val) || r[type].includes(val)) return false; r[type].push(val); }
-  // 카드·쓰기·퀴즈를 각각 다 끝내면 스티커 1개씩 (하루에 활동마다 한 번만)
-  const g=goalProg(r), full={card:g.card>=g.n, write:g.write>=g.n, quiz:g.quiz>=1}[type];
-  r.got=r.got||{};
-  if(full && !r.got[type]){ r.got[type]=true; giveSticker(type); }
-  save();
-  if(dayDone(cur,key)){ r.done=true; save(); goalCelebrate(off); return true; }
-  return false;
+const dayRec = (p,key)=> p.days[key] || (p.days[key]={});
+// 그날 스티커를 받은 날인지 (부모님 화면의 이번 주 표시)
+function dayDone(id,key){ const r=DB.kids[id].days[key]; return !!(r && (r.done || Object.keys(r.got||{}).length)); }
+// 카드·쓰기·퀴즈·풍선 게임·짝 찾기를 하나 끝낼 때마다 스티커 1개 (활동마다 하루 한 번)
+function partDone(type, delay=1200){
+  const today=dayRec(P(),dkey(0)); today.got=today.got||{};
+  if(today.got[type]) return false;
+  today.got[type]=true; save(); setTimeout(()=>giveSticker(type), delay); return true;
 }
 
 /* ═════════ 소리 ═════════ */
@@ -851,7 +854,6 @@ const REC_LINES = [
   {key:"great",   label:"👏 칭찬",      script:k=>`${k.call}, 정말 잘했어!`},
   {key:"retry",   label:"🤔 다시 해 보기", script:()=>"괜찮아, 다시 골라 볼까?"},
   {key:"sticker", label:"🌟 스티커",    script:()=>"우와, 스티커를 받았네!"},
-  {key:"goal",    label:"🎯 목표 완료",  script:k=>`${k.call}, 오늘 목표를 다 했어! 최고야!`},
   {key:"pass",    label:"🏆 시험 합격",  script:k=>`${k.call}, 합격이야! 정말 대단해!`},
 ];
 const idb = (()=>{
@@ -995,47 +997,6 @@ function renderHome(){
   $("hHello").textContent = `${k.call}, 오늘도 해 볼까?`;
   $("hBubble").textContent = pick(["오늘도 해 볼까?","같이 공부하자!","나는 할 수 있어!","한자 친구 출발!"]);
   $("hImg").src = imgOf(cur,"full");
-  renderGoal();
-}
-function renderGoal(){
-  const k=K(), off=activeOff(cur), box=$("goalBox");
-  if(off>=GOAL_AHEAD){
-    box.className="goal done";
-    box.innerHTML=`<div class="gt">🏆 ${GOAL_AHEAD}일치 목표를 모두 했어요!</div><div class="grow">정말 대단해요! 👏</div>`;
-    return;
-  }
-  const r=dayRec(P(),dkey(off));
-  const day=["오늘","내일","모레"][off];
-  const title=["오늘의 목표","내일 목표 미리 하기 ✨","모레 목표 미리 하기 ✨"][off];
-  const done0 = off>0 ? `<small>오늘 목표 완료 ✓</small>` : "";
-  box.className="goal";
-  if(r.topic==null){
-    box.innerHTML=`<div class="gt">🎯 ${title} ${done0}</div>
-      <div class="gsub">${day} 공부할 주제를 하나 골라요</div>
-      <div class="tpick">${TOPICS.map((g,t)=>`<button class="tbtn press" data-topic="${t}">${g.name}<small>${ALL.slice(g.from,g.to).map(c=>c.hj).join(" ")}</small></button>`).join("")}</div>`;
-    box.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{
-      r.topic=+b.dataset.topic; save(); tone("ok"); renderGoal();
-      say(`${TOPICS[r.topic].name.replace(/^\S+\s/,"").replace("①","하나").replace("②","둘")}! 카드, 따라 쓰기, 퀴즈를 하나씩 끝낼 때마다 스티커를 받아!`);
-    });
-    return;
-  }
-  const g=goalProg(r), G=TOPICS[r.topic], items=topicItems(r.topic);
-  const row=(act,ic,lb,n,max)=>`<button class="grow gact press ${n>=max?"ok":""}" data-gact="${act}"><span class="gi">${ic}</span><span class="gl">${lb}</span>
-    <span class="gbar2"><i style="width:${n/max*100}%"></i></span><span class="gn">${n>=max?"✓":`${n}/${max}`}</span></button>`;
-  box.innerHTML=`<div class="gt">🎯 ${title} ${done0}</div>
-    <div class="gsub"><b>${G.name}</b> <button class="tchg" id="tChg">바꾸기</button></div>
-    ${row("card","🃏","카드",g.card,g.n)}
-    ${row("write","✍️","쓰기",g.write,g.n)}
-    ${row("quiz","🎯","퀴즈",g.quiz,1)}
-    <div class="gsub">하나씩 다 끝낼 때마다 스티커 1개 🌟</div>`;
-  box.querySelectorAll("[data-gact]").forEach(b=>b.onclick=()=>{
-    const a=b.dataset.gact; pickMode=a;
-    if(a==="card") startCards(items,G); else if(a==="write") startWrite(items,G); else startQuiz(items,G);
-  });
-  $("tChg").onclick=()=>{
-    if((r.card.length||r.write.length||r.quiz) && !confirm("주제를 바꾸면 지금까지 한 것이 목표에서 빠져요. 바꿀까요?")) return;
-    r.topic=null; r.card=[]; r.write=[]; r.quiz=0; save(); renderGoal();
-  };
 }
 $("heroBtn").onclick=()=>{
   const h=$("hero"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop","run");
@@ -1055,10 +1016,10 @@ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
 let pickMode="card";
 function openPick(mode){
   pickMode=mode;
-  $("pickTitle").textContent = {card:"어떤 카드를 볼까요?", write:"어떤 한자를 써 볼까요?", quiz:"어떤 퀴즈를 풀까요?", game:"어떤 한자 풍선을 터트릴까요?"}[mode];
+  $("pickTitle").textContent = {card:"어떤 카드를 볼까요?", write:"어떤 한자를 써 볼까요?", quiz:"어떤 퀴즈를 풀까요?", game:"어떤 한자 풍선을 터트릴까요?", match:"어떤 한자로 짝을 찾을까요?"}[mode];
   const box=$("groups"); box.innerHTML="";
   const list=[...GROUPS, {name:"🌈 50자 모두", from:0, to:50, all:true}];
-  if((mode==="quiz"||mode==="game") && P().wrong.length) list.push({name:"🔁 틀린 한자", rev:true});
+  if((mode==="quiz"||mode==="game"||mode==="match") && P().wrong.length) list.push({name:"🔁 틀린 한자", rev:true});
   list.forEach(g=>{
     const items = g.rev ? ALL.filter(c=>P().wrong.includes(c.i)) : ALL.slice(g.from,g.to);
     const done=items.filter(c=>P().learned.includes(c.i)).length;
@@ -1072,6 +1033,7 @@ function openPick(mode){
       if(mode==="card") startCards(items,g);
       else if(mode==="write") startWrite(items,g);
       else if(mode==="game") startGame(items,g);
+      else if(mode==="match") startMatch(items,g);
       else startQuiz(items,g);
     };
     box.appendChild(b);
@@ -1082,7 +1044,8 @@ function openPick(mode){
 
 /* ═════════ 한자 카드 ═════════ */
 let deck=[], pos=0;
-function startCards(items,g){ deck=items; pos=0; $("cardTitle").textContent=g.name; renderCard(); show("cards");
+let cardSeen=new Set();
+function startCards(items,g){ deck=items; pos=0; cardSeen=new Set(); $("cardTitle").textContent=g.name; renderCard(); show("cards");
   if(K().easy) say("카드를 눌러 봐!"); }
 function renderCard(){
   const c=deck[pos];
@@ -1100,9 +1063,9 @@ function renderCard(){
 }
 $("flip").onclick=()=>{
   const f=$("flip"); f.classList.toggle("turned");
-  if(f.classList.contains("turned")){ const c=deck[pos]; sayHun(c); bump("card", c.i); renderGoalLater(); }
+  if(f.classList.contains("turned")){ const c=deck[pos]; sayHun(c);
+    cardSeen.add(c.i); if(cardSeen.size===deck.length){ burst(f,10,["⭐","✨"]); kidRun(); partDone("card"); } }
 };
-function renderGoalLater(){ /* 홈으로 돌아갈 때 renderHome에서 갱신됨 */ }
 $("prevBtn").onclick=()=>{ if(pos>0){pos--;renderCard();} };
 $("nextBtn").onclick=()=>{ if(pos<deck.length-1){pos++;renderCard();} };
 $("speakBtn").onclick=()=>{ const c=deck[pos]; say(K().easy ? `${c.hun} ${c.eum}` : `${c.hun} ${c.eum}. ${c.ex}`); };
@@ -1128,7 +1091,8 @@ $("cards").addEventListener("touchend",e=>{
    획순 자료가 없는 글자(예: 敎, 靑)나 인터넷이 없을 땐 그대로 따라 쓰기 */
 let wdeck=[], wpos=0, writer=null, wToken=0, strokes=[], wFinished=false;
 const strokeCache={};
-function startWrite(items,g){ wdeck=items; wpos=0; $("writeTitle").textContent=g.name; show("write"); renderWrite(); }
+let wDone=new Set();
+function startWrite(items,g){ wdeck=items; wpos=0; wDone=new Set(); $("writeTitle").textContent=g.name; show("write"); renderWrite(); }
 $("writeBack").onclick=()=>{ wToken++; openPick("write"); };
 async function loadStroke(ch){
   if(!window.HanziWriter) return null;
@@ -1204,7 +1168,7 @@ function writeSuccess(c){
   $("wMsg").textContent = pick(["참 잘 썼어요! 🎉","멋진 글씨예요! ✨","최고예요! 👍"]);
   speakClip("great", "잘 썼어!", `${c.hun} ${c.eum}`);
   $("wNext").classList.add("pulse");
-  bump("write", c.i);
+  wDone.add(c.i); if(wDone.size===wdeck.length) partDone("write", 1500);
 }
 /* 따라 쓰기(획순 자료 없을 때) */
 function setupTrace(c){
@@ -1264,9 +1228,8 @@ $("wDone").onclick=()=>{
 
 /* ═════════ 퀴즈 ═════════ */
 let Q=[], qi=0, qStars=0, missed=[], lastStart=null, locked=false;
-let quizTopic=null;
 function startQuiz(items,g){
-  const k=K(); lastStart=[items,g]; quizTopic=items; againFn=null;
+  const k=K(); lastStart=[items,g]; againFn=null;
   let pool=shuffle(items);
   while(pool.length<k.quizN && items.length) pool=pool.concat(shuffle(items));
   const n=Math.min(k.quizN, Math.max(items.length*2, 3));
@@ -1350,7 +1313,7 @@ function finish(){
   show("result");
   if(r>=.7) speakClip("great", `${k.call}, 정말 잘했어!`); else say(`${k.call}, 잘하고 있어!`);
   if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
-  bump("quiz", quizTopic);
+  partDone("quiz");
 }
 let againFn=null;
 $("againBtn").onclick=()=>{ if(againFn) againFn(); else if(lastStart) startQuiz(...lastStart); };
@@ -1428,10 +1391,67 @@ function endGame(){
   setTimeout(()=>{ burst($("rImg"),12,["🎈","🎉","✨"]); lastRun=0; kidRun(); },200);
   speakClip("great", `${k.call}, 풍선을 다 터트렸어! 정말 잘했어!`);
   // 풍선 게임을 끝내면 하루에 한 번 스티커 1개
-  const today=dayRec(P(),dkey(0)); today.got=today.got||{};
-  if(!today.got.game){ today.got.game=true; save(); setTimeout(()=>giveSticker("game"), 1200); }
+  partDone("game");
 }
 $("gameBack").onclick=()=>{ stopGame(); $("gField").querySelectorAll(".bwrap").forEach(b=>b.remove()); go("home"); };
+
+/* ═════════ 짝 찾기 ═════════
+   카드를 두 장씩 뒤집어 '한자'와 '뜻·소리(그림)' 짝을 맞춤 (6쌍) */
+let MT=null;
+function startMatch(items,g){
+  let chosen=shuffle(items).slice(0,6);
+  if(chosen.length<6) chosen=chosen.concat(shuffle(ALL.filter(c=>!chosen.includes(c))).slice(0,6-chosen.length));
+  const cards=shuffle(chosen.flatMap(c=>[{c,kind:"hj"},{c,kind:"hun"}]));
+  MT={cards, open:[], done:0, tries:0, busy:false, total:chosen.length};
+  againFn=()=>startMatch(items,g);
+  $("mScore").textContent=0; $("mTotal").textContent=MT.total;
+  const grid=$("mGrid"); grid.innerHTML="";
+  cards.forEach((d,j)=>{
+    const b=document.createElement("button"); b.className="mc";
+    b.innerHTML=`<div class="fc bk">❓</div><div class="fc fr">${d.kind==="hj"
+      ? `<span class="mh">${d.c.hj}</span>`
+      : `<span class="me">${d.c.emo}</span><span class="mt">${d.c.hun} ${d.c.eum}</span>`}</div>`;
+    b.onclick=()=>flipMatch(b,d);
+    grid.appendChild(b);
+  });
+  show("match");
+  say("카드를 두 장씩 뒤집어서 한자와 뜻의 짝을 찾아 봐!");
+}
+function flipMatch(b,d){
+  if(!MT || MT.busy || b.classList.contains("open") || b.classList.contains("done")) return;
+  b.classList.add("open"); tone("tick"); say(`${d.c.hun} ${d.c.eum}`);
+  MT.open.push({b,d});
+  if(MT.open.length<2) return;
+  const [a,c]=MT.open; MT.open=[]; MT.tries++;
+  if(a.d.c===c.d.c){
+    setTimeout(()=>{
+      a.b.classList.add("done"); c.b.classList.add("done"); tone("ok"); burst(c.b,8,["✨","⭐"]);
+      MT.done++; $("mScore").textContent=MT.done;
+      if(MT.done%3===0) kidRun();
+      if(MT.done>=MT.total) setTimeout(endMatch, 900);
+    }, 450);
+  }else{
+    MT.busy=true;
+    setTimeout(()=>{ [a,c].forEach(x=>{ x.b.classList.add("nope"); }); tone("no"); }, 600);
+    setTimeout(()=>{ [a,c].forEach(x=>x.b.classList.remove("open","nope")); MT.busy=false; }, 1300);
+  }
+}
+function endMatch(){
+  if(!MT) return;
+  const k=K(), extra=MT.tries-MT.total, s5=Math.max(1, 5-Math.floor(extra/3));
+  MT=null;
+  $("rImg").src=imgOf(cur,"full");
+  $("rTitle").textContent="짝을 모두 찾았어요! 🧩";
+  $("rStars").textContent="⭐".repeat(s5)+"☆".repeat(5-s5);
+  $("rScore").textContent= extra<=0 ? "한 번도 틀리지 않았어요!" : `${extra+6}번 만에 모두 찾았어요`;
+  $("rMissed").textContent="";
+  show("result"); tone("fan");
+  setTimeout(()=>{ burst($("rImg"),12,["🧩","🎉","✨"]); lastRun=0; kidRun(); },200);
+  speakClip("great", `${k.call}, 짝을 다 찾았어! 정말 잘했어!`);
+  // 짝 찾기를 끝내면 하루에 한 번 스티커 1개
+  partDone("match");
+}
+$("matchBack").onclick=()=>{ MT=null; go("home"); };
 
 /* ═════════ 모달 (순서대로 보여 줌) ═════════ */
 const mq=[]; let mOpen=false, mTimer=null;
@@ -1461,14 +1481,6 @@ function giveSticker(kind){
               say:"스티커를 받았어!", clip:"sticker", sound:"fan", auto:2600});
   if(n%GIFT_EVERY===0) queueModal({html:`<div class="mbig">🎁</div><h3>선물 상자가 생겼어요!</h3><p>엄마 아빠에게 보여 주세요 💌</p>
       <button class="pill main" data-close>좋아요!</button>`, say:"선물 상자가 생겼어! 엄마 아빠에게 보여 줘!", sound:"fan"});
-}
-function goalCelebrate(off){
-  const k=K(); lastRun=0; kidRun();
-  const html=`<img src="${imgOf(cur,"full")}" alt=""><h3>${["오늘","내일","모레"][off]} 목표 완료! 🎉</h3>
-    <p>${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 할 수 있어요`:"정말 대단해요!"}</p>
-    <button class="pill main" data-close>좋아요!</button>`;
-  queueModal({html, sound:"fan", clip:"goal",
-    say:`${k.call}, ${["오늘","내일","모레"][off]} 목표를 다 했어! ${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 해 볼까?`:"정말 대단해!"}`});
 }
 const giftName = n=>DB.gifts.length ? DB.gifts[(n-1)%DB.gifts.length] : "깜짝 선물";
 function renderStickers(){
@@ -1542,7 +1554,7 @@ function renderParent(){
   const grid=$("pGrid"); let html="";
   for(const id in KIDS){
     const k=KIDS[id], p=DB.kids[id], n=p.stickers.length, boxes=Math.floor(n/GIFT_EVERY);
-    const r=p.days[dkey(0)]||{card:[],write:[],quiz:0,topic:null}, g=goalProg(r);
+    const got=(p.days[dkey(0)]||{}).got||{};
     const week=Array.from({length:7},(_,j)=>{ const d=new Date(); d.setDate(d.getDate()-6+j);
       const key=dkey(j-6); return `<span class="${dayDone(id,key)?"ok":""}">${d.getDate()}</span>`; }).join("");
     let gifts="";
@@ -1557,7 +1569,7 @@ function renderParent(){
       <h3><img src="${imgOf(id,"face")}" alt="">${k.name} <small style="font-size:20px;color:var(--sub)">${k.age}살</small></h3>
       <div class="row"><span>🌟 스티커</span><span>${n}개</span></div>
       <div class="row"><span>✅ 외운 한자</span><span>${p.learned.length} / 50</span></div>
-      <div class="row"><span>🎯 오늘 목표</span><span>${r.done?"완료 🎉":r.topic==null?"주제를 아직 안 골랐어요":`${noEmoji(TOPICS[r.topic].name)} · 카드 ${g.card}/${g.n} · 쓰기 ${g.write}/${g.n} · 퀴즈 ${g.quiz}/1`}</span></div>
+      <div class="row"><span>🌟 오늘 받은 스티커</span><span>${[["card","카드"],["write","쓰기"],["quiz","퀴즈"],["game","풍선"],["match","짝"]].map(([k,l])=>`${l} ${got[k]?"✓":"·"}`).join("  ")}</span></div>
       <div class="row"><span>📅 최근 7일</span><span class="days">${week}</span></div>
       <div class="row"><span>🔁 틀린 한자</span><span class="weak">${weak}</span></div>
       <div class="row"><span>📝 모의시험</span><span>${examSummary(id)}</span></div>
