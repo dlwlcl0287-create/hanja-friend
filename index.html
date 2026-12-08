@@ -820,11 +820,10 @@ const dkey = (off=0)=>{ const d=new Date(); d.setDate(d.getDate()+off);
 const dayRec = (p,key)=> p.days[key] || (p.days[key]={});
 // 그날 스티커를 받은 날인지 (부모님 화면의 이번 주 표시)
 function dayDone(id,key){ const r=DB.kids[id].days[key]; return !!(r && (r.done || Object.keys(r.got||{}).length)); }
-// 카드·쓰기·퀴즈·풍선 게임·짝 찾기를 하나 끝낼 때마다 스티커 1개 (활동마다 하루 한 번)
+// 카드·쓰기·퀴즈·풍선 게임·짝 찾기를 하나 끝낼 때마다 스티커 1개 (횟수 제한 없음)
 function partDone(type, delay=1200){
   const today=dayRec(P(),dkey(0)); today.got=today.got||{};
-  if(today.got[type]) return false;
-  today.got[type]=true; save(); setTimeout(()=>giveSticker(type), delay); return true;
+  today.got[type]=(+today.got[type]||0)+1; save(); setTimeout(()=>giveSticker(type), delay); return true;
 }
 
 /* ═════════ 소리 ═════════ */
@@ -1569,7 +1568,7 @@ function renderParent(){
       <h3><img src="${imgOf(id,"face")}" alt="">${k.name} <small style="font-size:20px;color:var(--sub)">${k.age}살</small></h3>
       <div class="row"><span>🌟 스티커</span><span>${n}개</span></div>
       <div class="row"><span>✅ 외운 한자</span><span>${p.learned.length} / 50</span></div>
-      <div class="row"><span>🌟 오늘 받은 스티커</span><span>${[["card","카드"],["write","쓰기"],["quiz","퀴즈"],["game","풍선"],["match","짝"]].map(([k,l])=>`${l} ${got[k]?"✓":"·"}`).join("  ")}</span></div>
+      <div class="row"><span>🌟 오늘 받은 스티커</span><span>${[["card","카드"],["write","쓰기"],["quiz","퀴즈"],["game","풍선"],["match","짝"]].map(([k,l])=>`${l} ${got[k]?(+got[k]||1):0}`).join(" · ")}</span></div>
       <div class="row"><span>📅 최근 7일</span><span class="days">${week}</span></div>
       <div class="row"><span>🔁 틀린 한자</span><span class="weak">${weak}</span></div>
       <div class="row"><span>📝 모의시험</span><span>${examSummary(id)}</span></div>
