@@ -120,6 +120,18 @@
   .dot{width:26px;height:26px;border-radius:50%;background:#f3ead6}
   .dot.on{background:var(--green)}
   .goal.done{background:#e6f9ef}
+  .goal .gsub{font-size:19px;color:var(--sub);margin:2px 0 6px;display:flex;align-items:center;gap:10px}
+  .goal .gsub b{color:var(--ink);font-weight:400;font-size:22px}
+  .tpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tbtn small{display:block;font-family:var(--hanja);font-size:14px;color:var(--sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+  .tpick{gap:6px}
+  .tbtn{background:var(--kidsoft);border:0;border-radius:16px;padding:6px 4px;font:inherit;font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .tchg{background:#f3ead6;border:0;border-radius:12px;padding:4px 12px;font:inherit;font-size:16px;color:var(--sub);cursor:pointer}
+  .gact{width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:14px}
+  .gbar2{flex:1;height:16px;border-radius:9px;background:#f3ead6;overflow:hidden}
+  .gbar2 i{display:block;height:100%;background:var(--green);border-radius:9px}
+  .gn{min-width:52px;text-align:right;font-size:20px;color:var(--sub)}
+  .gact.ok .gn{color:var(--green)}
   .menu{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
   .mbtn{border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 0 rgba(0,0,0,.12);min-height:0}
   .mbtn:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
@@ -352,6 +364,8 @@
     .grow{font-size:17px;gap:8px;padding:1px 0}
     .grow .gi{width:28px;font-size:22px} .grow .gl{width:44px}
     .dot{width:18px;height:18px}
+    .goal .gsub{font-size:15px;margin:0 0 3px} .goal .gsub b{font-size:17px}
+    .tbtn{font-size:14px;padding:6px 3px;border-radius:14px} .tbtn small{font-size:13px} .tpick{gap:5px} .gbar2{height:12px} .gn{font-size:15px;min-width:40px}
     .menu{gap:10px}
     .mbtn{border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
     .mbtn .ic{font-size:36px} .mbtn .lb{font-size:21px}
@@ -741,20 +755,35 @@ const hasFigure = pr=>!!(pr.full || BUILTIN[pr.char]);
 /* ═════════ 날짜·하루 목표 ═════════ */
 const dkey = (off=0)=>{ const d=new Date(); d.setDate(d.getDate()+off);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const dayRec = (p,key)=> p.days[key] || (p.days[key]={card:[], write:[], quiz:0, ws:[]});
+const dayRec = (p,key)=>{ const r = p.days[key] || (p.days[key]={card:[], write:[], quiz:0});
+  if(!("topic" in r)) r.topic=null; return r; };
+// 그날 고른 주제의 한자 목록
+// 하루 주제: 숫자·자연요일(10개)·학교나라는 그대로, 방향모양·사람가족만 5~6개씩 둘로 나눔
+const TOPICS = GROUPS.flatMap(g=>{ const n=g.to-g.from; if(n<=10) return [g];
+  const h=g.from+Math.ceil(n/2);
+  return [{name:g.name+" ①", from:g.from, to:h}, {name:g.name+" ②", from:h, to:g.to}]; });
+const topicItems = t=> t==null ? [] : ALL.slice(TOPICS[t].from, TOPICS[t].to);
+// 주제 목표 진행: 카드(모두 뒤집기) · 쓰기(모두 쓰기) · 퀴즈(그 주제로 1번)
+function goalProg(r){
+  const items=topicItems(r.topic), has=a=>items.filter(c=>a.includes(c.i)).length;
+  return {n:items.length, card:has(r.card), write:has(r.write), quiz:Math.min(r.quiz,1)};
+}
 function dayDone(id,key){
-  const r=DB.kids[id].days[key], g=KIDS[id].goal; if(!r) return false;
-  return r.card.length>=g.card && r.write.length>=g.write && r.quiz>=g.quiz;
+  const r=DB.kids[id].days[key]; if(!r) return false;
+  if(r.done) return true;                      // 예전 기록(주제 없이 끝낸 날)도 완료로 봄
+  if(r.topic==null) return false;
+  const g=goalProg(r); return g.card>=g.n && g.write>=g.n && g.quiz>=1;
 }
 function activeOff(id){ for(let k=0;k<GOAL_AHEAD;k++) if(!dayDone(id,dkey(k))) return k; return GOAL_AHEAD; }
 // 활동을 '지금 진행 중인 날'의 목표에 더함 (오늘 끝나면 내일 목표로 이어짐)
 function bump(type, val){
-  const off=activeOff(cur); if(off>=GOAL_AHEAD) return;
+  const off=activeOff(cur); if(off>=GOAL_AHEAD) return false;
   const key=dkey(off), r=dayRec(P(),key);
-  if(type==="quiz") r.quiz++;
-  else { if(r[type].includes(val)) return; r[type].push(val); }
+  if(r.topic==null) return false;                       // 주제를 먼저 골라야 목표에 들어감
+  if(type==="quiz"){ if(!topicItems(r.topic).every(c=>val.includes(c))) return false; r.quiz++; }  // 그 주제 한자가 모두 들어간 퀴즈만
+  else { if(!topicItems(r.topic).some(c=>c.i===val) || r[type].includes(val)) return false; r[type].push(val); }
   save();
-  if(dayDone(cur,key)){ goalCelebrate(off); return true; }
+  if(dayDone(cur,key)){ r.done=true; save(); goalCelebrate(off); return true; }
   return false;
 }
 
@@ -938,16 +967,38 @@ function renderGoal(){
     box.innerHTML=`<div class="gt">🏆 ${GOAL_AHEAD}일치 목표를 모두 했어요!</div><div class="grow">정말 대단해요! 👏</div>`;
     return;
   }
-  const r=dayRec(P(),dkey(off)), g=k.goal;
+  const r=dayRec(P(),dkey(off));
+  const day=["오늘","내일","모레"][off];
   const title=["오늘의 목표","내일 목표 미리 하기 ✨","모레 목표 미리 하기 ✨"][off];
   const done0 = off>0 ? `<small>오늘 목표 완료 ✓</small>` : "";
-  const row=(ic,lb,n,max)=>`<div class="grow"><span class="gi">${ic}</span>${k.easy?"":`<span class="gl">${lb}</span>`}
-    <span class="dots">${Array.from({length:max},(_,j)=>`<i class="dot ${j<n?"on":""}"></i>`).join("")}</span></div>`;
   box.className="goal";
+  if(r.topic==null){
+    box.innerHTML=`<div class="gt">🎯 ${title} ${done0}</div>
+      <div class="gsub">${day} 공부할 주제를 하나 골라요</div>
+      <div class="tpick">${TOPICS.map((g,t)=>`<button class="tbtn press" data-topic="${t}">${g.name}<small>${ALL.slice(g.from,g.to).map(c=>c.hj).join(" ")}</small></button>`).join("")}</div>`;
+    box.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{
+      r.topic=+b.dataset.topic; save(); tone("ok"); renderGoal();
+      say(`${TOPICS[r.topic].name.replace(/^\S+\s/,"").replace("①","하나").replace("②","둘")}! 카드, 따라 쓰기, 퀴즈를 다 하면 스티커를 받아!`);
+    });
+    return;
+  }
+  const g=goalProg(r), G=TOPICS[r.topic], items=topicItems(r.topic);
+  const row=(act,ic,lb,n,max)=>`<button class="grow gact press ${n>=max?"ok":""}" data-gact="${act}"><span class="gi">${ic}</span><span class="gl">${lb}</span>
+    <span class="gbar2"><i style="width:${n/max*100}%"></i></span><span class="gn">${n>=max?"✓":`${n}/${max}`}</span></button>`;
   box.innerHTML=`<div class="gt">🎯 ${title} ${done0}</div>
-    ${row("🃏","카드",Math.min(r.card.length,g.card),g.card)}
-    ${row("✍️","쓰기",Math.min(r.write.length,g.write),g.write)}
-    ${row("🎯","퀴즈",Math.min(r.quiz,g.quiz),g.quiz)}`;
+    <div class="gsub"><b>${G.name}</b> <button class="tchg" id="tChg">바꾸기</button></div>
+    ${row("card","🃏","카드",g.card,g.n)}
+    ${row("write","✍️","쓰기",g.write,g.n)}
+    ${row("quiz","🎯","퀴즈",g.quiz,1)}
+    <div class="gsub">3가지를 다 하면 스티커 1개 🌟</div>`;
+  box.querySelectorAll("[data-gact]").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.gact; pickMode=a;
+    if(a==="card") startCards(items,G); else if(a==="write") startWrite(items,G); else startQuiz(items,G);
+  });
+  $("tChg").onclick=()=>{
+    if((r.card.length||r.write.length||r.quiz) && !confirm("주제를 바꾸면 지금까지 한 것이 목표에서 빠져요. 바꿀까요?")) return;
+    r.topic=null; r.card=[]; r.write=[]; r.quiz=0; save(); renderGoal();
+  };
 }
 $("heroBtn").onclick=()=>{
   const h=$("hero"); h.classList.remove("hop"); void h.offsetWidth; h.classList.add("hop","run");
@@ -1022,7 +1073,7 @@ $("learnBtn").onclick=(e)=>{
   if(p.learned.includes(i)) p.learned=p.learned.filter(x=>x!==i);
   else {
     p.learned.push(i); tone("ok"); burst(e.currentTarget,6);
-    if(!p.rewarded.includes(i)){ p.rewarded.push(i); giveSticker("learn"); }
+
   }
   save(); renderCard();
 };
@@ -1115,9 +1166,7 @@ function writeSuccess(c){
   $("wMsg").textContent = pick(["참 잘 썼어요! 🎉","멋진 글씨예요! ✨","최고예요! 👍"]);
   speakClip("great", "잘 썼어!", `${c.hun} ${c.eum}`);
   $("wNext").classList.add("pulse");
-  const today=dayRec(P(),dkey(0));
-  const goalNow=bump("write", c.i);
-  if(!today.ws.includes(c.i)){ today.ws.push(c.i); save(); if(!goalNow) setTimeout(()=>giveSticker("write"),900); }
+  bump("write", c.i);
 }
 /* 따라 쓰기(획순 자료 없을 때) */
 function setupTrace(c){
@@ -1177,8 +1226,9 @@ $("wDone").onclick=()=>{
 
 /* ═════════ 퀴즈 ═════════ */
 let Q=[], qi=0, qStars=0, missed=[], lastStart=null, locked=false;
+let quizTopic=null;
 function startQuiz(items,g){
-  const k=K(); lastStart=[items,g];
+  const k=K(); lastStart=[items,g]; quizTopic=items;
   let pool=shuffle(items);
   while(pool.length<k.quizN && items.length) pool=pool.concat(shuffle(items));
   const n=Math.min(k.quizN, Math.max(items.length*2, 3));
@@ -1262,8 +1312,7 @@ function finish(){
   show("result");
   if(r>=.7) speakClip("great", `${k.call}, 정말 잘했어!`); else say(`${k.call}, 잘하고 있어!`);
   if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
-  // 스티커는 한 번에 하나: 목표를 끝냈으면 목표 스티커만 받음
-  if(!bump("quiz")) setTimeout(()=>giveSticker("quiz"), 1200);
+  bump("quiz", quizTopic);
 }
 $("againBtn").onclick=()=>{ if(lastStart) startQuiz(...lastStart); };
 $("quizBack").onclick=()=>{ if(confirm("퀴즈를 그만할까요?")) go("home"); };
@@ -1287,7 +1336,7 @@ $("modal").onclick=()=>nextModal();
 const POOL=["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐧","🐤","🦄","🐳","🐬","🦋","🐞","🌈","🍓","🍉","🍒","🍦","🍩","🚀","🚗","🚂","🎈","⚽","🌻","🍀","🧸","🎀","🦖","🐙","🦀","🍭","🧁","🎨","🐢"];
 const SPECIAL=["🏅","🏆","👑","💎"];
 function giveSticker(kind){
-  const p=P(), e = kind==="goal" ? pick(SPECIAL) : pick(POOL);
+  const p=P(), e = pick(POOL.concat(SPECIAL));
   p.stickers.push({e, kind, t:Date.now()}); save();
   const n=p.stickers.length;
   document.querySelectorAll(".stN").forEach(x=>x.textContent=n);
@@ -1377,7 +1426,7 @@ function renderParent(){
   const grid=$("pGrid"); let html="";
   for(const id in KIDS){
     const k=KIDS[id], p=DB.kids[id], n=p.stickers.length, boxes=Math.floor(n/10);
-    const r=p.days[dkey(0)]||{card:[],write:[],quiz:0}, g=k.goal;
+    const r=p.days[dkey(0)]||{card:[],write:[],quiz:0,topic:null}, g=goalProg(r);
     const week=Array.from({length:7},(_,j)=>{ const d=new Date(); d.setDate(d.getDate()-6+j);
       const key=dkey(j-6); return `<span class="${dayDone(id,key)?"ok":""}">${d.getDate()}</span>`; }).join("");
     let gifts="";
@@ -1392,7 +1441,7 @@ function renderParent(){
       <h3><img src="${imgOf(id,"face")}" alt="">${k.name} <small style="font-size:20px;color:var(--sub)">${k.age}살</small></h3>
       <div class="row"><span>🌟 스티커</span><span>${n}개</span></div>
       <div class="row"><span>✅ 외운 한자</span><span>${p.learned.length} / 50</span></div>
-      <div class="row"><span>🎯 오늘 목표</span><span>카드 ${Math.min(r.card.length,g.card)}/${g.card} · 쓰기 ${Math.min(r.write.length,g.write)}/${g.write} · 퀴즈 ${Math.min(r.quiz,g.quiz)}/${g.quiz}</span></div>
+      <div class="row"><span>🎯 오늘 목표</span><span>${r.done?"완료 🎉":r.topic==null?"주제를 아직 안 골랐어요":`${noEmoji(TOPICS[r.topic].name)} · 카드 ${g.card}/${g.n} · 쓰기 ${g.write}/${g.n} · 퀴즈 ${g.quiz}/1`}</span></div>
       <div class="row"><span>📅 최근 7일</span><span class="days">${week}</span></div>
       <div class="row"><span>🔁 틀린 한자</span><span class="weak">${weak}</span></div>
       <div class="row"><span>📝 모의시험</span><span>${examSummary(id)}</span></div>
@@ -1774,8 +1823,7 @@ function finishExam(){
   tone(passed?"fan":"ok");
   if(passed) speakClip("pass", `${k.call}, 합격이야! 정말 대단해!`); else say(`${k.call}, ${score}개 맞았어! 다음엔 더 잘할 수 있어!`);
   if(passed) setTimeout(()=>{ burst(document.querySelector(".stamp"),14,["🎉","⭐","✨"]); lastRun=0; kidRun(); },300);
-  // 스티커는 한 번에 하나: 목표를 끝냈으면 목표 스티커만 받음
-  if(!bump("quiz")) setTimeout(()=>giveSticker(passed?"goal":"exam"),1500);
+
 }
 
 renderProfiles();
