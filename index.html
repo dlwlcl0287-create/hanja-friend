@@ -815,6 +815,10 @@ function bump(type, val){
   if(r.topic==null) return false;                       // 주제를 먼저 골라야 목표에 들어감
   if(type==="quiz"){ if(!topicItems(r.topic).every(c=>val.includes(c))) return false; r.quiz++; }  // 그 주제 한자가 모두 들어간 퀴즈만
   else { if(!topicItems(r.topic).some(c=>c.i===val) || r[type].includes(val)) return false; r[type].push(val); }
+  // 카드·쓰기·퀴즈를 각각 다 끝내면 스티커 1개씩 (하루에 활동마다 한 번만)
+  const g=goalProg(r), full={card:g.card>=g.n, write:g.write>=g.n, quiz:g.quiz>=1}[type];
+  r.got=r.got||{};
+  if(full && !r.got[type]){ r.got[type]=true; giveSticker(type); }
   save();
   if(dayDone(cur,key)){ r.done=true; save(); goalCelebrate(off); return true; }
   return false;
@@ -1011,7 +1015,7 @@ function renderGoal(){
       <div class="tpick">${TOPICS.map((g,t)=>`<button class="tbtn press" data-topic="${t}">${g.name}<small>${ALL.slice(g.from,g.to).map(c=>c.hj).join(" ")}</small></button>`).join("")}</div>`;
     box.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{
       r.topic=+b.dataset.topic; save(); tone("ok"); renderGoal();
-      say(`${TOPICS[r.topic].name.replace(/^\S+\s/,"").replace("①","하나").replace("②","둘")}! 카드, 따라 쓰기, 퀴즈를 다 하면 스티커를 받아!`);
+      say(`${TOPICS[r.topic].name.replace(/^\S+\s/,"").replace("①","하나").replace("②","둘")}! 카드, 따라 쓰기, 퀴즈를 하나씩 끝낼 때마다 스티커를 받아!`);
     });
     return;
   }
@@ -1023,7 +1027,7 @@ function renderGoal(){
     ${row("card","🃏","카드",g.card,g.n)}
     ${row("write","✍️","쓰기",g.write,g.n)}
     ${row("quiz","🎯","퀴즈",g.quiz,1)}
-    <div class="gsub">3가지를 다 하면 스티커 1개 🌟</div>`;
+    <div class="gsub">하나씩 다 끝낼 때마다 스티커 1개 🌟</div>`;
   box.querySelectorAll("[data-gact]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.gact; pickMode=a;
     if(a==="card") startCards(items,G); else if(a==="write") startWrite(items,G); else startQuiz(items,G);
@@ -1462,7 +1466,6 @@ function goalCelebrate(off){
     <button class="pill main" data-close>좋아요!</button>`;
   queueModal({html, sound:"fan", clip:"goal",
     say:`${k.call}, ${["오늘","내일","모레"][off]} 목표를 다 했어! ${off<GOAL_AHEAD-1?`${["내일","모레"][off]} 목표도 이어서 해 볼까?`:"정말 대단해!"}`});
-  giveSticker("goal");
 }
 const giftName = n=>DB.gifts.length ? DB.gifts[(n-1)%DB.gifts.length] : "깜짝 선물";
 function renderStickers(){
