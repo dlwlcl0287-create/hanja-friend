@@ -1427,6 +1427,9 @@ function endGame(){
   show("result"); tone("fan");
   setTimeout(()=>{ burst($("rImg"),12,["🎈","🎉","✨"]); lastRun=0; kidRun(); },200);
   speakClip("great", `${k.call}, 풍선을 다 터트렸어! 정말 잘했어!`);
+  // 풍선 게임을 끝내면 하루에 한 번 스티커 1개
+  const today=dayRec(P(),dkey(0)); today.got=today.got||{};
+  if(!today.got.game){ today.got.game=true; save(); setTimeout(()=>giveSticker("game"), 1200); }
 }
 $("gameBack").onclick=()=>{ stopGame(); $("gField").querySelectorAll(".bwrap").forEach(b=>b.remove()); go("home"); };
 
