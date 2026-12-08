@@ -139,8 +139,28 @@
   .mbtn .lb{font-size:clamp(24px,4vh,34px)}
   .m1{background:var(--yellow)} .m2{background:#ffd0a8} .m3{background:#9ee6c0} .m4{background:#d7c8ff}
   .menu{grid-template-rows:1fr 1fr .62fr}
-  .m5{grid-column:span 2;flex-direction:row;gap:16px;background:#a8d8ff}
-  .m5 .ic{font-size:clamp(36px,6vh,58px)}
+  .m5,.m6{flex-direction:row;gap:14px;background:#a8d8ff}
+  .m6{background:#ffc2d6}
+  .m5 .ic,.m6 .ic{font-size:clamp(36px,6vh,58px)}
+
+  /* 풍선 게임 */
+  .gfield{position:relative;flex:1;overflow:hidden;border-radius:30px;margin:0 16px 16px;
+    background:linear-gradient(#bfe6ff,#e8f6ff 70%,#d9f2d0);touch-action:none}
+  .gcall{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;border:0;background:#fff;border-radius:999px;
+    padding:10px 26px;font:inherit;font-size:clamp(26px,4.5vh,40px);box-shadow:0 6px 0 var(--line);white-space:nowrap;cursor:pointer}
+  .bwrap{position:absolute;bottom:-190px;animation:rise var(--dur,7s) linear forwards;will-change:transform}
+  @keyframes rise{to{transform:translateY(var(--rise,-900px))}}
+  .bl{position:relative;width:clamp(86px,12vw,124px);aspect-ratio:5/6;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;
+    background:var(--bc);display:flex;align-items:center;justify-content:center;cursor:pointer;
+    font-family:var(--hanja);font-size:clamp(46px,7vw,70px);color:#3a2d1f;
+    box-shadow:inset -10px -12px 0 rgba(0,0,0,.08), inset 10px 10px 0 rgba(255,255,255,.35);animation:sway 2.4s ease-in-out infinite alternate}
+  .bl::before{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom:10px solid var(--bc);transform:rotate(180deg)}
+  .bl::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:70px;background:#9b8b74;margin-top:8px}
+  @keyframes sway{from{transform:rotate(-6deg) translateX(-6px)}to{transform:rotate(6deg) translateX(6px)}}
+  .bl.pop{animation:popb .28s ease-out forwards}
+  @keyframes popb{to{transform:scale(1.6);opacity:0}}
+  .bl.nope{animation:nope .4s}
+  @keyframes nope{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 
   /* 모의시험 */
   .exintro{flex:1;display:flex;align-items:center;justify-content:center;gap:40px;min-height:0}
@@ -267,7 +287,7 @@
   .shead img{height:110px}
   .shead .big{font-size:40px} .shead .sm{font-size:24px;color:var(--sub)}
   .srow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:26px;padding:12px 14px;margin-bottom:14px;box-shadow:0 5px 0 var(--line)}
-  .slots{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+  .slots{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:8px} /* 30칸 = 10칸 × 3줄 */
   .slot{aspect-ratio:1;border-radius:50%;border:3px dashed #eadfca;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,4vw,40px)}
   .slot.f{border:none;background:#fff6d6;animation:none}
   .slot.gold{background:#ffe48a}
@@ -369,7 +389,8 @@
     .menu{gap:10px}
     .mbtn{border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
     .mbtn .ic{font-size:36px} .mbtn .lb{font-size:21px}
-    .m5 .ic{font-size:30px}
+    .m5 .ic,.m6 .ic{font-size:30px} .m5 .lb,.m6 .lb{font-size:18px}
+    .gfield{margin:0 8px 8px;border-radius:22px}
     .groups{grid-template-columns:1fr;gap:12px}
     .group{padding:14px 18px} .group .gname{font-size:24px} .group .gch{font-size:22px}
     .stage{gap:6px}
@@ -435,6 +456,7 @@
         <button class="mbtn m3" data-act="quiz"><span class="ic">🎯</span><span class="lb">퀴즈</span></button>
         <button class="mbtn m4" data-act="stickers"><span class="ic">🎁</span><span class="lb">스티커</span></button>
         <button class="mbtn m5" data-act="exam"><span class="ic">📝</span><span class="lb">8급 모의시험</span></button>
+        <button class="mbtn m6" data-act="game"><span class="ic">🎈</span><span class="lb">풍선 게임</span></button>
       </div>
     </div>
   </div>
@@ -538,6 +560,17 @@
     <button class="pill press" id="againBtn">🔄 다시 하기</button>
     <button class="pill press" data-go="home">🏠 처음으로</button>
   </div>
+</section>
+
+<!-- 풍선 게임 -->
+<section id="game" class="screen">
+  <div class="top">
+    <button class="back press" id="gameBack">⬅️</button>
+    <img class="mini kidface" alt="">
+    <div class="prog"><i id="gProg"></i></div>
+    <div class="badge">🎈 <span id="gScore">0</span></div>
+  </div>
+  <div class="gfield" id="gField"><button class="gcall press" id="gCall"></button></div>
 </section>
 
 <!-- 모의시험: 시작 -->
@@ -1018,10 +1051,10 @@ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
 let pickMode="card";
 function openPick(mode){
   pickMode=mode;
-  $("pickTitle").textContent = {card:"어떤 카드를 볼까요?", write:"어떤 한자를 써 볼까요?", quiz:"어떤 퀴즈를 풀까요?"}[mode];
+  $("pickTitle").textContent = {card:"어떤 카드를 볼까요?", write:"어떤 한자를 써 볼까요?", quiz:"어떤 퀴즈를 풀까요?", game:"어떤 한자 풍선을 터트릴까요?"}[mode];
   const box=$("groups"); box.innerHTML="";
   const list=[...GROUPS, {name:"🌈 50자 모두", from:0, to:50, all:true}];
-  if(mode==="quiz" && P().wrong.length) list.push({name:"🔁 틀린 한자", rev:true});
+  if((mode==="quiz"||mode==="game") && P().wrong.length) list.push({name:"🔁 틀린 한자", rev:true});
   list.forEach(g=>{
     const items = g.rev ? ALL.filter(c=>P().wrong.includes(c.i)) : ALL.slice(g.from,g.to);
     const done=items.filter(c=>P().learned.includes(c.i)).length;
@@ -1034,6 +1067,7 @@ function openPick(mode){
     b.onclick=()=>{
       if(mode==="card") startCards(items,g);
       else if(mode==="write") startWrite(items,g);
+      else if(mode==="game") startGame(items,g);
       else startQuiz(items,g);
     };
     box.appendChild(b);
@@ -1228,7 +1262,7 @@ $("wDone").onclick=()=>{
 let Q=[], qi=0, qStars=0, missed=[], lastStart=null, locked=false;
 let quizTopic=null;
 function startQuiz(items,g){
-  const k=K(); lastStart=[items,g]; quizTopic=items;
+  const k=K(); lastStart=[items,g]; quizTopic=items; againFn=null;
   let pool=shuffle(items);
   while(pool.length<k.quizN && items.length) pool=pool.concat(shuffle(items));
   const n=Math.min(k.quizN, Math.max(items.length*2, 3));
@@ -1314,8 +1348,83 @@ function finish(){
   if(r>=.7) setTimeout(()=>{ burst($("rImg"),12,["⭐","🎉","✨"]); lastRun=0; kidRun(); },200);
   bump("quiz", quizTopic);
 }
-$("againBtn").onclick=()=>{ if(lastStart) startQuiz(...lastStart); };
+let againFn=null;
+$("againBtn").onclick=()=>{ if(againFn) againFn(); else if(lastStart) startQuiz(...lastStart); };
 $("quizBack").onclick=()=>{ if(confirm("퀴즈를 그만할까요?")) go("home"); };
+
+/* ═════════ 풍선 게임 ═════════
+   한자의 훈음을 말해 주면 여러 한자 풍선이 올라옴 → 맞는 풍선을 찾아 터트리기 (10번) */
+const BCOLORS=["#ff9aa8","#ffd36e","#9fe0a8","#9cc9ff","#d2b5ff","#ffb38a","#8fe3e0"];
+let GM=null;
+function startGame(items,g){
+  stopGame();
+  const N=10, targets=[]; while(targets.length<N) targets.push(...shuffle(items));
+  // 풍선에 섞어 넣을 다른 한자: 고른 묶음 + 비슷한 묶음에서
+  let others=[...items]; if(others.length<6) others=others.concat(shuffle(ALL.filter(c=>!items.includes(c))).slice(0,6));
+  GM={targets:targets.slice(0,N), ti:0, score:0, miss:0, others, lane:-1, spawn:null, sinceT:0};
+  againFn=()=>startGame(items,g);
+  $("gScore").textContent=0; $("gProg").style.width="0%";
+  show("game");
+  $("gField").querySelectorAll(".bwrap").forEach(b=>b.remove());
+  setTimeout(()=>{ if(!GM) return; gameAsk(true); GM.spawn=setInterval(spawnBalloon, 800); spawnBalloon(); }, 300);
+}
+function stopGame(){ if(GM){ clearInterval(GM.spawn); } GM=null; }
+const gTarget=()=>GM.targets[GM.ti];
+function gameAsk(first){
+  const c=gTarget(); $("gCall").textContent=`🔊 ${c.hun} ${c.eum}`;
+  say(first ? `${c.hun} ${c.eum}! 풍선을 찾아서 터트려 봐!` : `${c.hun} ${c.eum}!`);
+}
+$("gCall").onclick=()=>{ if(GM) say(`${gTarget().hun} ${gTarget().eum}`); };
+function spawnBalloon(){
+  if(!GM || screenNow!=="game"){ stopGame(); return; }
+  const f=$("gField"), t=gTarget();
+  if(!t || f.querySelectorAll(".bwrap").length>=8) return;   // 마지막 풍선을 터트린 뒤엔 더 안 띄움
+  // 정답 풍선이 너무 오래 안 나오지 않게 (3개 중 1개 이상은 정답)
+  const onScreen=[...f.querySelectorAll(".bwrap")].some(b=>b._c===t && !b._gone);
+  const useT = GM.sinceT>=2 || (!onScreen && Math.random()<0.5) || Math.random()<0.2;
+  const c = useT ? t : pick(GM.others.filter(o=>o!==t));
+  GM.sinceT = useT ? 0 : GM.sinceT+1;
+  const lanes=5; let lane; do{ lane=Math.random()*lanes|0; }while(lane===GM.lane); GM.lane=lane;
+  const w=document.createElement("div"); w.className="bwrap"; w._c=c;
+  w.style.left=`calc(${(lane+0.5)*100/lanes}% - clamp(43px,6vw,62px) + ${(Math.random()*4-2).toFixed(1)}%)`;
+  w.style.setProperty("--dur", (6.5+Math.random()*2).toFixed(1)+"s");
+  w.style.setProperty("--rise", -(f.clientHeight+260)+"px");
+  w.innerHTML=`<div class="bl" style="--bc:${pick(BCOLORS)};animation-delay:-${(Math.random()*2).toFixed(1)}s">${c.hj}</div>`;
+  w.addEventListener("animationend", e=>{ if(e.target===w) w.remove(); });
+  w.querySelector(".bl").addEventListener("pointerdown", e=>{ e.preventDefault(); tapBalloon(w); });
+  f.appendChild(w);
+}
+function tapBalloon(w){
+  if(!GM || w._gone) return;
+  const c=w._c, bl=w.querySelector(".bl"), t=gTarget();
+  if(!t) return;
+  if(c===t){
+    w._gone=true; w.style.animationPlayState="paused"; bl.classList.add("pop");
+    burst(bl,8,["✨","⭐","🎉"]); tone("ok"); setTimeout(()=>w.remove(),300);
+    GM.score++; GM.ti++; $("gScore").textContent=GM.score; $("gProg").style.width=(GM.ti/GM.targets.length*100)+"%";
+    if(GM.score%3===0) kidRun();
+    if(GM.ti>=GM.targets.length){ setTimeout(endGame, 700); say("딩동댕!"); }
+    else { say("딩동댕!"); setTimeout(()=>{ if(GM) gameAsk(false); }, 900); }
+  }else{
+    GM.miss++; tone("no"); bl.classList.remove("nope"); void bl.offsetWidth; bl.classList.add("nope");
+    say(`${c.hun} ${c.eum}`);   // 잘못 누른 한자의 훈음
+  }
+}
+function endGame(){
+  if(!GM) return;
+  const {score, miss}=GM; stopGame();
+  $("gField").querySelectorAll(".bwrap").forEach(b=>b.remove());
+  const k=K(), s5=Math.max(1, 5-Math.floor(miss/2));
+  $("rImg").src=imgOf(cur,"full");
+  $("rTitle").textContent=`풍선 ${score}개를 모두 터트렸어요! 🎈`;
+  $("rStars").textContent="⭐".repeat(s5)+"☆".repeat(5-s5);
+  $("rScore").textContent= miss ? `다른 풍선을 ${miss}번 눌렀어요` : "한 번도 틀리지 않았어요!";
+  $("rMissed").textContent="";
+  show("result"); tone("fan");
+  setTimeout(()=>{ burst($("rImg"),12,["🎈","🎉","✨"]); lastRun=0; kidRun(); },200);
+  speakClip("great", `${k.call}, 풍선을 다 터트렸어! 정말 잘했어!`);
+}
+$("gameBack").onclick=()=>{ stopGame(); $("gField").querySelectorAll(".bwrap").forEach(b=>b.remove()); go("home"); };
 
 /* ═════════ 모달 (순서대로 보여 줌) ═════════ */
 const mq=[]; let mOpen=false, mTimer=null;
@@ -1335,14 +1444,15 @@ $("modal").onclick=()=>nextModal();
 /* ═════════ 스티커 ═════════ */
 const POOL=["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐧","🐤","🦄","🐳","🐬","🦋","🐞","🌈","🍓","🍉","🍒","🍦","🍩","🚀","🚗","🚂","🎈","⚽","🌻","🍀","🧸","🎀","🦖","🐙","🦀","🍭","🧁","🎨","🐢"];
 const SPECIAL=["🏅","🏆","👑","💎"];
+const GIFT_EVERY = 30; // 스티커 30개마다 선물 상자 1개
 function giveSticker(kind){
   const p=P(), e = pick(POOL.concat(SPECIAL));
   p.stickers.push({e, kind, t:Date.now()}); save();
   const n=p.stickers.length;
   document.querySelectorAll(".stN").forEach(x=>x.textContent=n);
-  queueModal({html:`<div class="mbig">${e}</div><h3>스티커를 받았어요!</h3><p>${n}번째 스티커 · 10개 모으면 🎁</p>`,
+  queueModal({html:`<div class="mbig">${e}</div><h3>스티커를 받았어요!</h3><p>${n}번째 스티커 · ${GIFT_EVERY}개 모으면 🎁</p>`,
               say:"스티커를 받았어!", clip:"sticker", sound:"fan", auto:2600});
-  if(n%10===0) queueModal({html:`<div class="mbig">🎁</div><h3>선물 상자가 생겼어요!</h3><p>엄마 아빠에게 보여 주세요 💌</p>
+  if(n%GIFT_EVERY===0) queueModal({html:`<div class="mbig">🎁</div><h3>선물 상자가 생겼어요!</h3><p>엄마 아빠에게 보여 주세요 💌</p>
       <button class="pill main" data-close>좋아요!</button>`, say:"선물 상자가 생겼어! 엄마 아빠에게 보여 줘!", sound:"fan"});
 }
 function goalCelebrate(off){
@@ -1356,16 +1466,16 @@ function goalCelebrate(off){
 }
 const giftName = n=>DB.gifts.length ? DB.gifts[(n-1)%DB.gifts.length] : "깜짝 선물";
 function renderStickers(){
-  const p=P(), n=p.stickers.length, rows=Math.max(1, Math.floor(n/10)+1);
-  const ready = Math.floor(n/10) - Object.keys(p.opened).length;
+  const p=P(), n=p.stickers.length, E=GIFT_EVERY, rows=Math.max(1, Math.floor(n/E)+1);
+  const ready = Math.floor(n/E) - Object.keys(p.opened).length;
   let html=`<div class="shead"><img src="${imgOf(cur,"full")}" alt="">
     <div><div class="big">🌟 스티커 ${n}개</div>
-    <div class="sm">${ready>0?"🎁 열 수 있는 선물이 있어요! 엄마 아빠를 불러요":`🎁 다음 선물까지 ${10-n%10}개 남았어요`}</div></div></div>`;
+    <div class="sm">${ready>0?"🎁 열 수 있는 선물이 있어요! 엄마 아빠를 불러요":`🎁 다음 선물까지 ${E-n%E}개 남았어요`}</div></div></div>`;
   for(let r=rows-1;r>=0;r--){
     let slots="";
-    for(let j=0;j<10;j++){ const s=p.stickers[r*10+j];
+    for(let j=0;j<E;j++){ const s=p.stickers[r*E+j];
       slots+= s ? `<div class="slot f ${s.kind==="goal"?"gold":""}">${s.e}</div>` : `<div class="slot"></div>`; }
-    const box=r+1, reached=n>=box*10, opened=p.opened[box];
+    const box=r+1, reached=n>=box*E, opened=p.opened[box];
     const gift = opened ? `<button class="gift opened" data-gift="${box}">🎉<small>${noEmoji(giftName(box)).slice(0,6)}</small></button>`
       : reached ? `<button class="gift ready" data-gift="${box}">🎁</button>` : `<div class="gift locked">🎁</div>`;
     html+=`<div class="srow"><div class="slots">${slots}</div>${gift}</div>`;
@@ -1425,7 +1535,7 @@ $("parentBtn").onclick=()=>askPin(()=>{ renderParent(); show("parent"); });
 function renderParent(){
   const grid=$("pGrid"); let html="";
   for(const id in KIDS){
-    const k=KIDS[id], p=DB.kids[id], n=p.stickers.length, boxes=Math.floor(n/10);
+    const k=KIDS[id], p=DB.kids[id], n=p.stickers.length, boxes=Math.floor(n/GIFT_EVERY);
     const r=p.days[dkey(0)]||{card:[],write:[],quiz:0,topic:null}, g=goalProg(r);
     const week=Array.from({length:7},(_,j)=>{ const d=new Date(); d.setDate(d.getDate()-6+j);
       const key=dkey(j-6); return `<span class="${dayDone(id,key)?"ok":""}">${d.getDate()}</span>`; }).join("");
@@ -1435,7 +1545,7 @@ function renderParent(){
         ? `<span style="color:var(--green)">✓ ${p.opened[b].slice(5).replace("-","/")} 줌</span>`
         : `<button class="sbtn go" data-open="${id}:${b}">선물 주기</button>`}</div>`;
     }
-    if(!boxes) gifts=`<div class="note">스티커 10개를 모으면 첫 선물이 생겨요 (지금 ${n}개)</div>`;
+    if(!boxes) gifts=`<div class="note">스티커 ${GIFT_EVERY}개를 모으면 첫 선물이 생겨요 (지금 ${n}개)</div>`;
     const weak=ALL.filter(c=>p.wrong.includes(c.i)).map(c=>c.hj).join(" ")||"없음";
     html+=`<div class="pcard">
       <h3><img src="${imgOf(id,"face")}" alt="">${k.name} <small style="font-size:20px;color:var(--sub)">${k.age}살</small></h3>
@@ -1459,7 +1569,7 @@ function renderParent(){
   html+=`<div class="pcard" id="voiceCard"></div>`;
   html+=`<div class="pcard"><h3>🎁 선물 목록</h3>
     <textarea id="giftText">${DB.gifts.join("\n")}</textarea>
-    <div class="note">한 줄에 하나씩 적어요. 스티커 10개마다 위에서부터 차례로 선물이 생겨요.</div>
+    <div class="note">한 줄에 하나씩 적어요. 스티커 30개마다 위에서부터 차례로 선물이 생겨요.</div>
     <div class="gl" style="margin-top:10px"><button class="sbtn go" id="giftSave">저장</button>
     <button class="sbtn" id="pinChange">🔑 비밀번호 바꾸기</button></div></div>`;
   grid.innerHTML=html;
