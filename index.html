@@ -319,6 +319,10 @@
   /* 모달 */
   .overlay{position:fixed;inset:0;background:rgba(59,47,42,.45);display:none;align-items:center;justify-content:center;z-index:20}
   .overlay.on{display:flex}
+  .tleft:empty{display:none}
+  .tleft.low{background:#ffe3e3;color:var(--red);animation:popin .4s}
+  .tset{display:flex;align-items:center;gap:8px}
+  .tset b{min-width:84px;text-align:center;font-weight:400}
   .mbox{background:#fff;border-radius:40px;padding:34px 44px;text-align:center;max-width:90vw;animation:popin .35s}
   .mbox .mbig{font-size:130px;line-height:1.1;animation:spin .7s}
   .mbox img{max-height:42vh}
@@ -459,6 +463,7 @@
   <div class="top">
     <button class="back press" data-go="profiles">👥</button>
     <div class="hello" id="hHello"></div>
+    <div class="badge tleft" id="tLeft"></div>
     <div class="badge">🌟 스티커 <span class="stN">0</span></div>
   </div>
   <div class="homegrid">
@@ -715,6 +720,12 @@
 </section>
 
 <!-- 모달 -->
+<div class="overlay" id="timeup"><div class="mbox">
+  <img id="tuImg" alt=""><h3>오늘 공부 시간 끝!</h3><p id="tuMsg"></p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="pill main" onclick="timeupHome()">👋 내일 또 하자</button>
+    <button class="pill" onclick="timeupMore()">🔒 부모님: 10분 더</button>
+  </div></div></div>
 <div class="overlay" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="overlay" id="pin">
   <div class="pinbox" id="pinbox">
@@ -1566,6 +1577,7 @@ function renderParent(){
     const weak=ALL.filter(c=>p.wrong.includes(c.i)).map(c=>c.hj).join(" ")||"없음";
     html+=`<div class="pcard">
       <h3><img src="${imgOf(id,"face")}" alt="">${k.name} <small style="font-size:20px;color:var(--sub)">${k.age}살</small></h3>
+      ${timeRows(id)}
       <div class="row"><span>🌟 스티커</span><span>${n}개</span></div>
       <div class="row"><span>✅ 외운 한자</span><span>${p.learned.length} / 50</span></div>
       <div class="row"><span>🌟 오늘 받은 스티커</span><span>${[["card","카드"],["write","쓰기"],["quiz","퀴즈"],["game","풍선"],["match","짝"]].map(([k,l])=>`${l} ${got[k]?(+got[k]||1):0}`).join(" · ")}</span></div>
@@ -1591,6 +1603,7 @@ function renderParent(){
     <button class="sbtn" id="pinChange">🔑 비밀번호 바꾸기</button></div></div>`;
   grid.innerHTML=html;
   grid.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ const [id,box]=b.dataset.open.split(":"); openGift(id,+box); });
+  grid.querySelectorAll("[data-lim]").forEach(b=>b.onclick=()=>{ const [id,d]=b.dataset.lim.split(":"); setLimit(id,+d); });
   grid.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
   grid.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>openRecorder(b.dataset.rec));
   renderVoiceCard();
@@ -1600,6 +1613,66 @@ function renderParent(){
       DB.kids[id]=newRecord(); save(); renderParent(); } });
   $("giftSave").onclick=()=>{ const v=$("giftText").value.split("\n").map(s=>s.trim()).filter(Boolean); if(v.length){ DB.gifts=v; save(); renderParent(); } };
   $("pinChange").onclick=()=>makePin(()=>{});
+}
+
+
+/* ═════════ 사용 시간 · 타이머 ═════════ */
+// 아이마다 하루 사용 시간(초)을 days[날짜].sec 에 저장. 타이머(분)는 DB.limits[아이], 없으면 제한 없음
+DB.limits=DB.limits||{};
+const T_MIN=10, T_MAX=120, T_STEP=5;
+const FREE_SCREENS=["profiles","parent","editor","recorder"];
+const usedSec=(id,key=dkey(0))=> +((DB.kids[id].days[key]||{}).sec||0);
+const extraMin=(id)=> +((DB.kids[id].days[dkey(0)]||{}).extra||0);
+const limitSec=id=> DB.limits[id] ? (DB.limits[id]+extraMin(id))*60 : Infinity;
+const leftSec=id=> limitSec(id)-usedSec(id);
+const fmtMin=sec=>{ const m=Math.floor(sec/60); return m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분` : `${m}분`; };
+let tickSave=0, warned=false;
+setInterval(()=>{
+  if(!cur || document.hidden || FREE_SCREENS.includes(screenNow) || $("timeup").classList.contains("on")) return;
+  const r=dayRec(P(),dkey(0)); r.sec=(+r.sec||0)+1;
+  if(++tickSave>=15){ tickSave=0; save(); }
+  drawLeft();
+  const left=leftSec(cur);
+  if(left<=60 && left>0 && !warned){ warned=true; say(`${K().call}, 1분 남았어!`); }
+  if(left<=0) timeUp();
+},1000);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) save(); });
+function drawLeft(){
+  const el=$("tLeft"); if(!el) return;
+  if(!cur || !DB.limits[cur]){ el.textContent=""; return; }
+  const left=Math.max(0,leftSec(cur));
+  el.textContent=`⏱ ${Math.ceil(left/60)}분 남음`; el.classList.toggle("low", left<=180);
+}
+function timeUp(){
+  save(); const k=K();
+  $("tuImg").src=imgOf(cur,"full");
+  $("tuMsg").textContent=`${k.call}, 오늘은 ${fmtMin(usedSec(cur))} 공부했어. 내일 또 하자!`;
+  $("timeup").classList.add("on");
+  speechSynthesis.cancel(); say(`${k.call}, 오늘 공부 시간이 끝났어! 정말 잘했어. 내일 또 하자!`);
+}
+function timeupHome(){ $("timeup").classList.remove("on"); go("profiles"); }
+function timeupMore(){ askPin(()=>{ const r=dayRec(P(),dkey(0)); r.extra=(+r.extra||0)+10; save(); warned=false;
+  $("timeup").classList.remove("on"); drawLeft(); say("10분 더 할 수 있어!"); }, "10분 더 줄까요?"); }
+// 시간이 다 된 아이는 들어오면 바로 안내
+const _enterKid=enterKid;
+enterKid=function(id){ warned=false; _enterKid(id); drawLeft(); if(leftSec(id)<=0) setTimeout(timeUp,300); };
+function setLimit(id,d){
+  let v=DB.limits[id]||0;
+  if(d===0) v=0; else if(!v) v= d>0 ? 30 : 0; else v=Math.min(T_MAX,Math.max(T_MIN,v+d*T_STEP));
+  if(v) DB.limits[id]=v; else delete DB.limits[id];
+  save(); renderParent();
+}
+function timeRows(id){
+  const lim=DB.limits[id], used=usedSec(id), ex=extraMin(id);
+  const yest=usedSec(id,dkey(-1));
+  const week=Array.from({length:7},(_,j)=>usedSec(id,dkey(j-6))).reduce((a,b)=>a+b,0);
+  return `<div class="row"><span>⏱ 오늘 사용 시간</span><span>${fmtMin(used)}${lim?` / ${lim+ex}분${ex?` (+${ex}분)`:""}`:""}</span></div>
+    <div class="row"><span>📆 어제 · 최근 7일</span><span>${fmtMin(yest)} · ${fmtMin(week)}</span></div>
+    <div class="row"><span>⏲ 하루 타이머</span><span class="tset">
+      <button class="sbtn" data-lim="${id}:-1" ${lim&&lim>T_MIN?"":"disabled"}>－5분</button>
+      <b>${lim?lim+"분":"제한 없음"}</b>
+      <button class="sbtn" data-lim="${id}:1" ${!lim||lim<T_MAX?"":"disabled"}>＋5분</button>
+      ${lim?`<button class="sbtn warn" data-lim="${id}:0">끄기</button>`:""}</span></div>`;
 }
 
 /* ═════════ 아이 등록·수정 (부모님) ═════════ */
